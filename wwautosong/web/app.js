@@ -20,7 +20,7 @@ let notes = [];
 const editor = {
   pps: 70,
   offset: 0,
-  selected: null,
+  selection: new Set(),   // 选中音符索引集合
   hover: null,
   drag: null,
   playhead: 0,
@@ -149,7 +149,7 @@ $("btn-compute").addEventListener("click", async () => {
     song = await api("/api/compute", { method: "POST", body: fd });
     notes = song.notes.slice();
     editor.playhead = 0;
-    editor.selected = null;
+    clearSelection();
     markAudioDirty();
     $("compute-status").className = "status-text ok";
     $("compute-status").textContent = `完成：${notes.length} 个音符（已存到 songs/${song.meta?.file || ""}）`;
@@ -306,16 +306,30 @@ function render() {
     const y = RULER_H + ti * TRACK_H;
     const wd = Math.max(4, noteLen * editor.pps);
     ctx.fillStyle = NOTE_COLORS[regOf(n.key)] || "#888";
-    ctx.globalAlpha = (i === editor.hover && i !== editor.selected) ? 0.85 : 1;
+    ctx.globalAlpha = (i === editor.hover && !editor.selection.has(i)) ? 0.85 : 1;
     ctx.beginPath();
     ctx.roundRect(x, y + 1, wd, TRACK_H - 3, 3);
     ctx.fill();
     ctx.globalAlpha = 1;
-    if (i === editor.selected) {
+    if (editor.selection.has(i)) {
       ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.roundRect(x, y + 1, wd, TRACK_H - 3, 3); ctx.stroke();
     }
   });
+
+  // 框选矩形
+  if (editor.drag && editor.drag.mode === "select") {
+    const { t0, t1, tr0, tr1 } = marqueeRange();
+    const x0 = (t0 - editor.offset) * editor.pps;
+    const x1 = (t1 - editor.offset) * editor.pps;
+    const y0 = RULER_H + tr0 * TRACK_H;
+    const y1 = RULER_H + (tr1 + 1) * TRACK_H;
+    ctx.fillStyle = "rgba(76,141,255,0.15)";
+    ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    ctx.strokeStyle = "rgba(76,141,255,0.6)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+  }
 
   // 播放头（竖条贯穿整个时间轴）
   if (editor.playhead >= 0) {
@@ -347,26 +361,108 @@ function hitNote(mx, my) {
 
 const snap = (v) => Math.round(v / SNAP) * SNAP;
 
+// --------------------------------------------------------------------------- #
+// 选择 / 批量操作
+// --------------------------------------------------------------------------- #
+function clearSelection() { editor.selection.clear(); }
+function selectOnly(i) { editor.selection.clear(); if (i >= 0) editor.selection.add(i); }
+function selectedIndices() { return [...editor.selection].sort((a, b) => a - b); }
+
+function deleteSelection() {
+  const sel = selectedIndices().sort((a, b) => b - a);
+  if (!sel.length) return;
+  for (const i of sel) notes.splice(i, 1);
+  editor.selection.clear();
+  markAudioDirty();
+  render();
+  setStatus(`已删除 ${sel.length} 个音符`, "ok");
+}
+
+function copySelectionToEnd() {
+  const sel = selectedIndices();
+  if (!sel.length) return;
+  const end = notes.reduce((m, n) => Math.max(m, n.start + n.duration), 0);
+  const minStart = Math.min(...sel.map(i => notes[i].start));
+  const copies = [];
+  for (const i of sel) {
+    const n = notes[i];
+    const c = { ...n, start: snap(end + (n.start - minStart)) };
+    notes.push(c);
+    copies.push(c);
+  }
+  sortNotes();
+  editor.selection.clear();
+  copies.forEach(c => { const ni = notes.indexOf(c); if (ni >= 0) editor.selection.add(ni); });
+  markAudioDirty();
+  render();
+  setStatus(`已复制 ${sel.length} 个音符到末尾`, "ok");
+}
+
+function marqueeRange() {
+  const d = editor.drag;
+  const t0 = Math.min(d.startMx, d.curMx) / editor.pps + editor.offset;
+  const t1 = Math.max(d.startMx, d.curMx) / editor.pps + editor.offset;
+  const tr0 = Math.max(0, Math.min(TRACKS.length - 1, Math.floor((Math.min(d.startMy, d.curMy) - RULER_H) / TRACK_H)));
+  const tr1 = Math.max(0, Math.min(TRACKS.length - 1, Math.floor((Math.max(d.startMy, d.curMy) - RULER_H) / TRACK_H)));
+  return { t0, t1, tr0, tr1 };
+}
+
+function applyMarquee() {
+  const { t0, t1, tr0, tr1 } = marqueeRange();
+  notes.forEach((n, i) => {
+    const ti = TRACKS.indexOf(n.key);
+    if (ti >= tr0 && ti <= tr1 && n.start <= t1 && n.start + n.duration >= t0) {
+      editor.selection.add(i);
+    }
+  });
+}
+
+// --------------------------------------------------------------------------- #
 // 指针交互
+// --------------------------------------------------------------------------- #
 canvas.addEventListener("pointerdown", (e) => {
   if (e.button === 2) return;
   canvas.setPointerCapture(e.pointerId);
   const { mx, my } = evPos(e);
-  const idx = hitNote(mx, my);
-  if (idx >= 0) {
-    editor.selected = idx;
-    const n = notes[idx];
-    editor.drag = {
-      mode: "move",
-      index: idx, startMx: mx,
-      origStart: n.start,
-    };
-  } else {
-    editor.selected = null;
-    editor.drag = null;
-    // 点击空白：移动播放头（若在播放则跳转）
+
+  // 顶部时间轴：点/滑改变播放头位置（唯一入口）
+  if (my < RULER_H) {
+    editor.drag = { mode: "seek" };
     const { t } = posToTimeTrack(mx, my);
     seek(t);
+    render();
+    return;
+  }
+
+  const idx = hitNote(mx, my);
+  if (idx >= 0) {
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl/⌘ + 点击：切换选中
+      if (editor.selection.has(idx)) editor.selection.delete(idx);
+      else editor.selection.add(idx);
+      editor.drag = null;
+    } else if (editor.selection.has(idx)) {
+      // 拖拽已选中的音符：整组水平移动（限位 start >= 0）
+      const sel = selectedIndices();
+      editor.drag = {
+        mode: "move-group",
+        indices: sel,
+        startMx: mx,
+        origStarts: sel.map(i => notes[i].start),
+      };
+    } else {
+      // 单选并准备移动（可换轨）
+      selectOnly(idx);
+      editor.drag = {
+        mode: "move",
+        index: idx, startMx: mx,
+        origStart: notes[idx].start,
+      };
+    }
+  } else {
+    // 空白：框选（不再移动播放头）
+    if (!(e.ctrlKey || e.metaKey)) editor.selection.clear();
+    editor.drag = { mode: "select", startMx: mx, startMy: my, curMx: mx, curMy: my };
   }
   render();
 });
@@ -374,12 +470,26 @@ canvas.addEventListener("pointerdown", (e) => {
 canvas.addEventListener("pointermove", (e) => {
   const { mx, my } = evPos(e);
   if (editor.drag) {
-    const dx = (mx - editor.drag.startMx) / editor.pps;
-    const n = notes[editor.drag.index];
-    n.start = Math.max(0, snap(editor.drag.origStart + dx));
-    const track = Math.floor((my - RULER_H) / TRACK_H);
-    if (track >= 0 && track < TRACKS.length) setNoteKey(n, TRACKS[track]);
-    markAudioDirty();
+    const d = editor.drag;
+    if (d.mode === "seek") {
+      const { t } = posToTimeTrack(mx, my);
+      seek(t);
+    } else if (d.mode === "move") {
+      const dx = (mx - d.startMx) / editor.pps;
+      const n = notes[d.index];
+      n.start = Math.max(0, snap(d.origStart + dx));
+      const track = Math.floor((my - RULER_H) / TRACK_H);
+      if (track >= 0 && track < TRACKS.length) setNoteKey(n, TRACKS[track]);
+      markAudioDirty();
+    } else if (d.mode === "move-group") {
+      const dx = (mx - d.startMx) / editor.pps;
+      const minOrig = Math.min(...d.origStarts);
+      const clamped = Math.max(-minOrig, snap(dx));   // 限位：整体不越过 0
+      d.indices.forEach((ni, k) => { notes[ni].start = Math.max(0, d.origStarts[k] + clamped); });
+      markAudioDirty();
+    } else if (d.mode === "select") {
+      d.curMx = mx; d.curMy = my;
+    }
   } else {
     editor.hover = hitNote(mx, my);
     canvas.style.cursor = editor.hover >= 0 ? "move" : "crosshair";
@@ -387,7 +497,11 @@ canvas.addEventListener("pointermove", (e) => {
   render();
 });
 
-canvas.addEventListener("pointerup", () => { editor.drag = null; });
+canvas.addEventListener("pointerup", () => {
+  if (editor.drag && editor.drag.mode === "select") applyMarquee();
+  editor.drag = null;
+  render();
+});
 
 // 双击加音
 canvas.addEventListener("dblclick", (e) => {
@@ -399,6 +513,7 @@ canvas.addEventListener("dblclick", (e) => {
   const n = makeNote(TRACKS[track], snap(t));
   notes.push(n);
   sortNotes();
+  selectOnly(notes.indexOf(n));
   markAudioDirty();
   render();
 });
@@ -423,7 +538,7 @@ canvas.addEventListener("contextmenu", (e) => {
   e.preventDefault();
   const { mx, my } = evPos(e);
   const idx = hitNote(mx, my);
-  editor.selected = idx;
+  if (idx >= 0 && !editor.selection.has(idx)) selectOnly(idx);
   render();
   showCtxMenu(e.clientX, e.clientY, idx, posToTimeTrack(mx, my));
 });
@@ -440,21 +555,20 @@ function showCtxMenu(x, y, noteIdx, tt) {
   };
   if (noteIdx >= 0) {
     addBtn("编辑参数", () => openNoteModal(noteIdx));
-    addBtn("复制", () => {
-      const n = notes[noteIdx];
-      const c = { ...n, start: snap(n.start + 0.5) };
-      notes.push(c); sortNotes(); markAudioDirty(); render();
-    });
-    addBtn("删除", () => { notes.splice(noteIdx, 1); editor.selected = null; markAudioDirty(); render(); }, true);
-  } else {
+  }
+  if (editor.selection.size > 0) {
+    addBtn(`复制到末尾 (${editor.selection.size})`, copySelectionToEnd);
+    addBtn(`删除选中 (${editor.selection.size})`, deleteSelection, true);
+  }
+  if (noteIdx < 0) {
     addBtn("在此添加音符", () => {
       if (tt.track >= 0 && tt.track < TRACKS.length) {
         const n = makeNote(TRACKS[tt.track], snap(tt.t));
-        notes.push(n); sortNotes(); markAudioDirty(); render();
+        notes.push(n); sortNotes(); selectOnly(notes.indexOf(n)); markAudioDirty(); render();
       }
     });
     addBtn("合并同音", mergeSamePitchAction);
-    addBtn("删除全部", () => { if (confirm("确认删除全部音符？")) { notes = []; markAudioDirty(); render(); } }, true);
+    addBtn("删除全部", () => { if (confirm("确认删除全部音符？")) { notes = []; editor.selection.clear(); markAudioDirty(); render(); } }, true);
   }
   menu.hidden = false;
   menu.style.left = Math.min(x, window.innerWidth - 180) + "px";
@@ -525,6 +639,7 @@ function mergeSamePitchAction() {
   const gap = config.merge_gap ?? 0.12;
   const before = notes.length;
   notes = mergeSamePitch(notes, gap);
+  clearSelection();
   markAudioDirty(); render();
   setStatus(`合并同音（间隙≤${gap}s）：${before} → ${notes.length}`, "ok");
 }
@@ -535,7 +650,7 @@ $("btn-new").addEventListener("click", () => {
   song = { meta: { title: "新建曲谱", artist: "", bpm: "", note: "" }, notes: [], chords: [] };
   notes = [];
   editor.playhead = 0;
-  editor.selected = null;
+  clearSelection();
   setupEditor();
   render();
   markAudioDirty();
@@ -552,6 +667,7 @@ $("json-input").addEventListener("change", async () => {
   try {
     const r = await api("/api/song/upload", { method: "POST", body: fd });
     song = r.song; notes = song.notes.slice();
+    clearSelection();
     setupEditor(); render(); refreshSongList();
     setStatus(`已上传并加载 ${r.name}（${notes.length} 音符）`, "ok");
   } catch (err) { setStatus("上传失败：" + err.message, "error"); }
@@ -567,9 +683,7 @@ $("btn-save").addEventListener("click", async () => {
   refreshSongList();
 });
 $("btn-merge").addEventListener("click", mergeSamePitchAction);
-$("btn-del").addEventListener("click", () => {
-  if (editor.selected != null) { notes.splice(editor.selected, 1); editor.selected = null; markAudioDirty(); render(); }
-});
+$("btn-del").addEventListener("click", deleteSelection);
 
 function syncMetaToSong() {
   if (!song) song = { meta: {}, notes: [] };
@@ -600,6 +714,7 @@ async function openSelectedSong() {
   if (!name) { setStatus("请先在左侧下拉框选择一个旋律文件", "error"); refreshSongList(); return; }
   song = await api("/api/song/open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) });
   notes = song.notes.slice();
+  clearSelection();
   setupEditor(); render(); markAudioDirty();
   setStatus(`已打开 songs/${name}（${notes.length} 音符）`, "ok");
 }
@@ -608,7 +723,7 @@ async function openSelectedSong() {
 document.addEventListener("keydown", (e) => {
   if (isTyping()) return;
   if ((e.key === "Delete" || e.key === "Backspace") && currentTab === "edit") {
-    if (editor.selected != null) { notes.splice(editor.selected, 1); editor.selected = null; markAudioDirty(); render(); }
+    deleteSelection();
   }
 });
 
@@ -764,6 +879,7 @@ function beginRecording() {
   btn.classList.remove("counting");
   btn.classList.add("recording");
   if (editor.playing) { audioEl.pause(); editor.playing = false; $("btn-play").textContent = "▶ 播放"; }
+  clearSelection();
   recorder.startTime = performance.now();
   recorder.startOffset = editor.playhead;
   markAudioDirty();
