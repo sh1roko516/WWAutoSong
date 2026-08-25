@@ -7,7 +7,7 @@ import threading
 import time
 from pathlib import Path
 
-from fastapi import FastAPI, File, UploadFile
+from fastapi import FastAPI, File, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -24,6 +24,18 @@ SONGS_DIR.mkdir(exist_ok=True)
 ASSETS_DIR = Path(__file__).parent / "assets"
 
 app = FastAPI(title="WWAutoSong")
+
+
+@app.middleware("http")
+async def _no_cache(request: Request, call_next):
+    """静态资源与页面不缓存，避免前端改动后浏览器仍用旧文件。"""
+    response = await call_next(request)
+    path = request.url.path
+    if path == "/" or path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+        response.headers["Pragma"] = "no-cache"
+    return response
+
 
 STATE = {
     "song": None,
