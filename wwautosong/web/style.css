@@ -205,6 +205,11 @@ button.big { padding: 10px 20px; font-size: 15px; }
 
 /* 回放 */
 .play-buttons { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+#play-countdown {
+  text-align: center; font-size: 56px; font-weight: 800; line-height: 1;
+  color: var(--accent); margin: 6px 0 10px;
+  text-shadow: 0 0 24px rgba(76,141,255,.5);
+}
 
 /* 播放控制器（媒体播放器） */
 .player {

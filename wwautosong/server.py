@@ -325,10 +325,12 @@ def status():
     return {
         "playing": STATE["playing"],
         "song_loaded": song is not None,
+        "song_name": STATE.get("play_song_name") or STATE.get("song_name") or "",
         "note_count": len(song.get("notes", [])) if song else 0,
         "pos": pos,
         "total": total,
         "pressed": play.ctrl_pressed(),
+        "countdown": play.ctrl_countdown(),
     }
 
 

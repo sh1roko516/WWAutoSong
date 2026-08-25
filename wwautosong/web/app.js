@@ -188,6 +188,19 @@ async function playNotePreview(key) {
   } catch (e) { /* 忽略试听错误 */ }
 }
 
+function flashLabel(key) {
+  key = key.toUpperCase();
+  const idx = TRACKS.indexOf(key);
+  if (idx < 0) return;
+  const d = $("play-labels").children[idx + 1];  // 第一个是 spacer
+  if (!d) return;
+  d.style.transition = "none";
+  d.style.backgroundColor = "#7fb2ff";
+  void d.offsetWidth;
+  d.style.transition = "background-color 4.5s ease-out";
+  d.style.backgroundColor = "rgba(127,178,255,0)";
+}
+
 function regOf(key) {
   if ("QWERTYU".includes(key)) return "hi";
   if ("ASDFGHJ".includes(key)) return "mid";
@@ -219,12 +232,7 @@ function setupEditor() {
       d.title = `试听 ${k}${keyInfo[k] ? " · " + keyInfo[k].note : ""}`;
       d.addEventListener("click", () => {
         playNotePreview(k);
-        // 变亮后随声音渐暗（transition 方式，切页不会重触发）
-        d.style.transition = "none";
-        d.style.backgroundColor = "#7fb2ff";
-        void d.offsetWidth;
-        d.style.transition = "background-color 4.5s ease-out";
-        d.style.backgroundColor = "rgba(127,178,255,0)";
+        flashLabel(k);
       });
       playLabels.appendChild(d);
     });
@@ -644,15 +652,23 @@ async function playPauseEditor() {
   try {
     await ensureAudio();
   } catch (err) { setStatus("生成音频失败：" + err.message, "error"); return; }
+  prevActiveKeys = new Set();
   await audioEl.play();
   editor.playing = true;
   $("btn-play").textContent = "⏸ 暂停";
   requestAnimationFrame(tick);
 }
 
+let prevActiveKeys = new Set();
 function tick() {
   if (!editor.playing) return;
   editor.playhead = audioEl.currentTime;
+  // 当前发声音符：新出现的键闪动左侧试听列
+  const t = editor.playhead;
+  const active = new Set();
+  notes.forEach(n => { if (t >= n.start && t < n.start + n.duration) active.add(n.key); });
+  active.forEach(k => { if (!prevActiveKeys.has(k)) flashLabel(k); });
+  prevActiveKeys = active;
   // 自动滚动跟随播放头
   const x = (editor.playhead - editor.offset) * editor.pps;
   if (x > editor.cw * 0.85) editor.offset = editor.playhead - editor.cw * 0.85 / editor.pps;
@@ -701,6 +717,7 @@ document.addEventListener("keydown", (e) => {
   if (!TRACKS.includes(key)) return;
   e.preventDefault();
   playNotePreview(key);
+  flashLabel(key);
   if (recorder.state === "recording") {
     const t = snap(Math.max(0, editor.playhead));
     notes.push(makeNote(key, t));
@@ -901,6 +918,14 @@ async function refreshStatus() {
     injectPlaying = s.playing;
     if (s.pos != null) injectPos = s.pos;
     $("status-dot").className = "status-dot " + (s.playing ? "busy" : (s.song_loaded ? "ok" : ""));
+    // 已加载文件信息
+    $("play-song-info").textContent = s.song_loaded
+      ? `已加载：${s.song_name}（${s.note_count} 音符）`
+      : "未加载曲谱";
+    // 倒计时显示
+    const cd = $("play-countdown");
+    if (s.countdown > 0) { cd.hidden = false; cd.textContent = s.countdown; }
+    else cd.hidden = true;
     updateInjectUI();
     updatePressed(s.pressed || []);
   } catch (e) {}

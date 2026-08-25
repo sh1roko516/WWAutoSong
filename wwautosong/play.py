@@ -356,6 +356,13 @@ def ctrl_pressed():
     return sorted(_PRESSED)
 
 
+_COUNTDOWN = 0  # 播放倒计时剩余秒数（供前端显示）
+
+
+def ctrl_countdown():
+    return _COUNTDOWN
+
+
 def is_playing():
     return _PLAYER.playing
 
@@ -388,14 +395,25 @@ def play(notes, tempo=1.0, hold=0.08, countdown=3.0, hold_notes=False,
         for k in c.get("keys", []):
             items.append({"start": cs, "key": k, "duration": cd})
 
+    _PLAYER._stop.clear()  # 新一轮播放：清除上一轮遗留的停止标志
+
     if countdown > 0:
+        global _COUNTDOWN
+        _COUNTDOWN = countdown
         print(f"将在 {countdown} 秒后开始，请把焦点切到目标窗口（游戏/应用）...")
         whole = int(countdown)
         for s in range(whole, 0, -1):
+            _COUNTDOWN = s
             print(f"  {s} ...", flush=True)
-            time.sleep(1)
+            # 每 0.1s 检查一次停止，用户点“停止”可中断倒计时
+            for _ in range(10):
+                if _PLAYER._stop.is_set():
+                    _COUNTDOWN = 0
+                    return
+                time.sleep(0.1)
         if countdown - whole > 0:
             time.sleep(countdown - whole)
+        _COUNTDOWN = 0
 
     def send(keys):
         keys = [k for k in keys if k]
