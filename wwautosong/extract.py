@@ -17,6 +17,7 @@ import wave
 import numpy as np
 
 from .notes import (
+    NOTE_LEN,
     REGISTER_KEYS,
     REGISTERS,
     freq_to_midi,
@@ -505,6 +506,9 @@ def _extract_basicpitch(audio_path, transpose="auto", adaptive=True, merge_gap=0
         before = len(notes)
         notes = _merge_same_pitch(notes, merge_gap)
         print(f"[合并] 同音间隙 <= {merge_gap}s 合并：{before} -> {len(notes)} 个音符", flush=True)
+    # 固定块长度：古琴等弹拨类按键时长与音符时长无关
+    for n in notes:
+        n["duration"] = NOTE_LEN
     return notes
 
 

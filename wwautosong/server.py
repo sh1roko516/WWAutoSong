@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import config as config_mod
 from . import extract, play, synth
-from .notes import KEY_TO_INFO
+from .notes import KEY_TO_INFO, NOTE_LEN
 
 WEB_DIR = Path(__file__).parent / "web"
 INSTALL_DIR = Path(__file__).resolve().parent.parent
@@ -72,7 +72,7 @@ def set_config(cfg: dict):
 # --------------------------------------------------------------------------- #
 @app.get("/api/mapping")
 def get_mapping():
-    return {"keys": KEY_TO_INFO}
+    return {"keys": KEY_TO_INFO, "note_len": NOTE_LEN}
 
 
 # --------------------------------------------------------------------------- #
@@ -248,9 +248,9 @@ def preview():
         return JSONResponse({"error": "无歌曲"}, status_code=400)
     cfg = STATE["config"]
     x = synth.render(
-        STATE["song"], sr=44100, tempo=float(cfg.get("tempo", 1.0)),
+        STATE["song"], sr=48000, tempo=float(cfg.get("tempo", 1.0)),
         wave_type="piano", amp=0.4)
     out = INSTALL_DIR / "preview_cache.wav"
-    synth.write_wav(str(out), x, 44100)
+    synth.write_wav(str(out), x, 48000)
     return FileResponse(str(out), media_type="audio/wav",
                         filename="preview.wav")

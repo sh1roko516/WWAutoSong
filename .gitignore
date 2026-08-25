@@ -19,3 +19,5 @@ config.json
 *.wav
 *.m4a
 *.ogg
+# 但古琴音色样本要入库
+!wwautosong/assets/wavs/*.wav

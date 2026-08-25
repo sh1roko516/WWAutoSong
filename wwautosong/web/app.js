@@ -12,6 +12,7 @@ const NOTE_COLORS = { hi: "#4c8dff", mid: "#4fc47f", lo: "#d8a86f" };
 // 全局状态
 let config = {};
 let keyInfo = {};
+let noteLen = 0.3;
 let song = null;
 let notes = [];
 
@@ -236,7 +237,7 @@ function render() {
     if (ti < 0) return;
     const x = (n.start - editor.offset) * editor.pps;
     const y = RULER_H + ti * TRACK_H;
-    const wd = Math.max(3, n.duration * editor.pps);
+    const wd = Math.max(4, noteLen * editor.pps);
     ctx.fillStyle = NOTE_COLORS[regOf(n.key)] || "#888";
     ctx.globalAlpha = (i === editor.hover && i !== editor.selected) ? 0.85 : 1;
     ctx.beginPath();
@@ -277,15 +278,6 @@ function hitNote(mx, my) {
   return -1;
 }
 
-function edgeOf(n, mx) {
-  const x = (n.start - editor.offset) * editor.pps;
-  const xr = (n.start + n.duration - editor.offset) * editor.pps;
-  if (xr - x < 12) return "move";       // 音符太短，按移动处理
-  if (mx <= x + 6) return "left";
-  if (mx >= xr - 6) return "right";
-  return "middle";
-}
-
 const snap = (v) => Math.round(v / SNAP) * SNAP;
 
 // 指针交互
@@ -297,11 +289,10 @@ canvas.addEventListener("pointerdown", (e) => {
   if (idx >= 0) {
     editor.selected = idx;
     const n = notes[idx];
-    const edge = edgeOf(n, mx);
     editor.drag = {
-      mode: edge === "middle" ? "move" : (edge === "left" ? "resize-left" : "resize-right"),
+      mode: "move",
       index: idx, startMx: mx,
-      origStart: n.start, origDur: n.duration, origEnd: n.start + n.duration,
+      origStart: n.start,
     };
   } else {
     editor.selected = null;
@@ -318,27 +309,13 @@ canvas.addEventListener("pointermove", (e) => {
   if (editor.drag) {
     const dx = (mx - editor.drag.startMx) / editor.pps;
     const n = notes[editor.drag.index];
-    if (editor.drag.mode === "move") {
-      n.start = Math.max(0, snap(editor.drag.origStart + dx));
-      const track = Math.floor((my - RULER_H) / TRACK_H);
-      if (track >= 0 && track < TRACKS.length) setNoteKey(n, TRACKS[track]);
-    } else if (editor.drag.mode === "resize-left") {
-      let ns = Math.max(0, snap(editor.drag.origStart + dx));
-      ns = Math.min(ns, editor.drag.origEnd - SNAP);
-      n.start = ns;
-      n.duration = +(editor.drag.origEnd - ns).toFixed(3);
-    } else { // resize-right
-      n.duration = Math.max(SNAP, snap(editor.drag.origDur + dx));
-    }
+    n.start = Math.max(0, snap(editor.drag.origStart + dx));
+    const track = Math.floor((my - RULER_H) / TRACK_H);
+    if (track >= 0 && track < TRACKS.length) setNoteKey(n, TRACKS[track]);
     markAudioDirty();
   } else {
     editor.hover = hitNote(mx, my);
-    if (editor.hover >= 0) {
-      const e = edgeOf(notes[editor.hover], mx);
-      canvas.style.cursor = e === "middle" ? "move" : "ew-resize";
-    } else {
-      canvas.style.cursor = "crosshair";
-    }
+    canvas.style.cursor = editor.hover >= 0 ? "move" : "crosshair";
   }
   render();
 });
@@ -352,7 +329,7 @@ canvas.addEventListener("dblclick", (e) => {
   if (track < 0 || track >= TRACKS.length) return;
   const idx = hitNote(mx, my);
   if (idx >= 0) return;
-  const n = makeNote(TRACKS[track], snap(t), 0.3);
+  const n = makeNote(TRACKS[track], snap(t));
   notes.push(n);
   sortNotes();
   markAudioDirty();
@@ -405,7 +382,7 @@ function showCtxMenu(x, y, noteIdx, tt) {
   } else {
     addBtn("在此添加音符", () => {
       if (tt.track >= 0 && tt.track < TRACKS.length) {
-        const n = makeNote(TRACKS[tt.track], snap(tt.t), 0.3);
+        const n = makeNote(TRACKS[tt.track], snap(tt.t));
         notes.push(n); sortNotes(); markAudioDirty(); render();
       }
     });
@@ -426,7 +403,6 @@ function openNoteModal(idx) {
   modalNoteIdx = idx;
   const n = notes[idx];
   $("nm-start").value = n.start;
-  $("nm-dur").value = n.duration;
   $("nm-key").value = n.key;
   $("note-modal").hidden = false;
 }
@@ -434,20 +410,20 @@ $("nm-ok").onclick = () => {
   if (modalNoteIdx == null) return;
   const n = notes[modalNoteIdx];
   n.start = Math.max(0, parseFloat($("nm-start").value) || 0);
-  n.duration = Math.max(0.05, parseFloat($("nm-dur").value) || 0.1);
+  n.duration = noteLen;
   setNoteKey(n, $("nm-key").value);
   sortNotes(); markAudioDirty(); render();
   $("note-modal").hidden = true;
 };
 $("nm-cancel").onclick = () => { $("note-modal").hidden = true; };
 
-function makeNote(key, start, duration) {
+function makeNote(key, start) {
   const info = keyInfo[key] || {};
   return {
     register: info.register || "mid", register_label: info.register_label || "中音",
     degree: info.degree || 1, degree_name: info.degree_name || "do",
     midi: info.midi || 60, note: info.note || "C4", freq: info.freq || 261.626,
-    key, start, duration,
+    key, start, duration: noteLen,
   };
 }
 function setNoteKey(n, key) {
@@ -704,7 +680,9 @@ function normalizeKey(e) {
 (async function init() {
   try {
     config = await api("/api/config");
-    keyInfo = (await api("/api/mapping")).keys || {};
+    const mapping = await api("/api/mapping");
+    keyInfo = mapping.keys || {};
+    noteLen = mapping.note_len || 0.3;
     applyConfigToForm();
     await refreshSongList();
   } catch (e) { console.error(e); }
