@@ -293,8 +293,19 @@ class Player:
                 n = self.notes[self._idx]
                 nt = n.get("start", 0.0) / self._tempo
                 if nt <= t:
-                    self._send(n.get("key", ""))
-                    self._idx += 1
+                    # 收集同一时刻（30ms 内）的所有音符，一起按下
+                    keys = []
+                    j = self._idx
+                    while j < len(self.notes):
+                        m = self.notes[j]
+                        mt = m.get("start", 0.0) / self._tempo
+                        if mt <= nt + 0.03:
+                            keys.append(m.get("key", ""))
+                            j += 1
+                        else:
+                            break
+                    self._send(keys)
+                    self._idx = j
                 else:
                     delay = self._t0 + nt - time.time()
                     if delay > 0:
@@ -333,6 +344,16 @@ def ctrl_seek(offset: float):
 
 def ctrl_pos():
     return _PLAYER.position, _PLAYER.total
+
+
+_PRESSED = {}  # key -> 单调时钟上的“释放”时刻，用于“当前按键”显示（比物理按下略作停留）
+
+
+def ctrl_pressed():
+    now = time.monotonic()
+    for k in [k for k, t in _PRESSED.items() if t <= now]:
+        _PRESSED.pop(k, None)
+    return sorted(_PRESSED)
 
 
 def is_playing():
@@ -376,17 +397,27 @@ def play(notes, tempo=1.0, hold=0.08, countdown=3.0, hold_notes=False,
         if countdown - whole > 0:
             time.sleep(countdown - whole)
 
-    def send(key):
+    def send(keys):
+        keys = [k for k in keys if k]
+        if not keys:
+            return
         if dry_run:
-            print(f"[TAP] {key}", flush=True)
+            print(f"[TAP] {'+'.join(keys)}", flush=True)
         else:
-            tap(key, hold, method, extra_info)
+            for k in keys:
+                _send_key(k, True, method, extra_info)
+                _PRESSED[k] = time.monotonic() + max(hold, 0.3)
+            time.sleep(hold)
+            for k in keys:
+                _send_key(k, False, method, extra_info)
 
     print(f"开始回放：{len(items)} 个音符（倍速 x{tempo}，注入方式 {method}）...")
+    _PRESSED.clear()
     _PLAYER.load(items, tempo, hold, send)
     _PLAYER.start(start_offset)
     if _PLAYER._thread:
         _PLAYER._thread.join()
+    _PRESSED.clear()
     print("回放已停止。" if _PLAYER._stop.is_set() else "回放结束。")
 
 

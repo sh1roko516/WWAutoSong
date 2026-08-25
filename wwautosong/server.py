@@ -316,6 +316,7 @@ def status():
         "note_count": len(song.get("notes", [])) if song else 0,
         "pos": pos,
         "total": total,
+        "pressed": play.ctrl_pressed(),
     }
 
 

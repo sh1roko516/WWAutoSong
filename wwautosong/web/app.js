@@ -712,6 +712,29 @@ $("btn-play-open").addEventListener("click", async () => {
 });
 $("btn-play-refresh").addEventListener("click", refreshPlaySongList);
 
+// 当前按键显示（键盘布局）
+function buildKeyboard() {
+  const el = $("keyboard-display");
+  if (el.children.length) return;
+  ["QWERTYU", "ASDFGHJ", "ZXCVBNM"].forEach(r => {
+    const row = document.createElement("div");
+    row.className = "row";
+    for (const k of r) {
+      const d = document.createElement("div");
+      d.className = "k";
+      d.dataset.key = k;
+      d.textContent = k;
+      row.appendChild(d);
+    }
+    el.appendChild(row);
+  });
+}
+function updatePressed(keys) {
+  document.querySelectorAll("#keyboard-display .k").forEach(el => {
+    el.classList.toggle("pressed", keys.includes(el.dataset.key));
+  });
+}
+
 // 注入进度（进度条可拖动跳转，控制键盘注入的演奏进度）
 let seekOffset = 0;
 let injectPos = 0;
@@ -786,9 +809,10 @@ async function refreshStatus() {
     if (s.pos != null) injectPos = s.pos;
     $("status-dot").className = "status-dot " + (s.playing ? "busy" : (s.song_loaded ? "ok" : ""));
     updateInjectUI();
+    updatePressed(s.pressed || []);
   } catch (e) {}
 }
-setInterval(refreshStatus, 500);
+setInterval(refreshStatus, 200);
 
 function applyHotkeys() {
   const hk = config.hotkeys || {};
@@ -843,5 +867,6 @@ function normalizeKey(e) {
   } catch (e) { console.error(e); }
   resizeCanvas();
   render();
+  buildKeyboard();
   new ResizeObserver(() => { resizeCanvas(); render(); }).observe(canvas.parentElement);
 })();

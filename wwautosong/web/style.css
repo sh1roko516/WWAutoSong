@@ -218,6 +218,22 @@ button.big { padding: 10px 20px; font-size: 15px; }
 }
 audio { width: 100%; margin-top: 6px; }
 
+/* 当前按键显示 */
+.keyboard { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.keyboard .row { display: flex; gap: 5px; justify-content: center; }
+.keyboard .k {
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); border-radius: 6px;
+  background: var(--panel2); color: var(--muted); font-weight: 700; font-size: 15px;
+  transition: all .06s;
+}
+.keyboard .k.pressed {
+  background: var(--accent); color: #fff; border-color: #8ab4ff;
+  box-shadow: 0 0 10px rgba(76,141,255,.7);
+  transform: scale(1.06);
+}
+
 /* 右键菜单 */
 .ctx-menu {
   position: fixed;
