@@ -415,33 +415,20 @@ def _estimate_chords(audio_path, hop_time=0.5):
     return out
 
 
-def _extract_basicpitch(audio_path, fmin=260.0, fmax=1000.0,
-                        min_duration=0.10, onset_threshold=0.3, frame_threshold=0.3,
-                        melodia_trick=False, merge_gap=0.12):
-    """用 Spotify Basic Pitch（音频转 MIDI）直接对原音频提取复音音符事件。
-
-    melodia_trick=False 时输出完整复音（允许同一时刻多个音同时发声）。
-    """
+def _extract_basicpitch(audio_path):
+    """Basic Pitch 直出：默认参数（与官方 demo 一致），仅映射到 21 键。"""
     from basic_pitch.inference import predict
 
-    _, _, note_events = predict(
-        audio_path,
-        onset_threshold=onset_threshold,
-        frame_threshold=frame_threshold,
-        minimum_note_length=max(30.0, min_duration * 1000.0),
-        minimum_frequency=fmin,
-        maximum_frequency=fmax,
-        melodia_trick=melodia_trick,
-    )
+    _, _, note_events = predict(audio_path)
 
     notes = []
     for start, end, pitch, amp, bends in note_events:
         info = snap_midi(float(pitch))
         info["start"] = round(start, 4)
-        info["duration"] = round(max(min_duration, end - start), 4)
+        info["duration"] = round(end - start, 4)
         notes.append(info)
     notes.sort(key=lambda n: n["start"])
-    return _merge_gaps(notes, merge_gap)
+    return notes
 
 
 def _extract_contour(audio_path, sr=None, engine="crepe", fmin=260.0, fmax=1000.0,
@@ -490,16 +477,13 @@ def extract_melody(audio_path, sr=None, engine="basicpitch", fmin=260.0, fmax=10
                    smooth=5, smooth_frames=5, min_prominence=2.0,
                    model="full", batch_size=None, device="auto", decoder="argmax",
                    separate=True, separate_model="htdemucs", shifts=1, chords=True,
-                   chord_hop=2.0, onset_threshold=0.3, frame_threshold=0.3):
+                   chord_hop=2.0):
     """完整提取流程，返回可直接 JSON 序列化的字典。
 
-    engine: basicpitch（默认，Spotify 音频转 MIDI）/ crepe / autocorr。
+    engine: basicpitch（默认，Spotify 音频转 MIDI，默认参数直出）/ crepe / autocorr。
     """
     if engine == "basicpitch":
-        notes = _extract_basicpitch(
-            audio_path, fmin=fmin, fmax=fmax,
-            min_duration=min_duration, onset_threshold=onset_threshold,
-            frame_threshold=frame_threshold, merge_gap=merge_gap)
+        notes = _extract_basicpitch(audio_path)
         try:
             import librosa
             duration = round(float(librosa.get_duration(filename=audio_path)), 3)
@@ -534,9 +518,9 @@ def extract_melody(audio_path, sr=None, engine="basicpitch", fmin=260.0, fmax=10
                       else (model if engine == "crepe" else None)),
             "separated": bool(separate and engine != "basicpitch"),
             "separate_model": separate_model if (separate and engine != "basicpitch") else None,
-            "fmin": fmin,
-            "fmax": fmax,
-            "min_duration": min_duration,
+            "fmin": fmin if engine != "basicpitch" else None,
+            "fmax": fmax if engine != "basicpitch" else None,
+            "min_duration": min_duration if engine != "basicpitch" else None,
             "chord_count": len(chord_list),
             "scale": "C 大调 (do re mi fa sol la si)",
         },
