@@ -115,14 +115,12 @@ uv run python extract_melody.py "歌曲.flac" --model tiny
 
 ## 说明与限制
 
-- 提取流程（默认）：**Demucs 人声分离 → Spotify Basic Pitch 音频转 MIDI**
-  （直接输出音符的起始/结束/音高，无需手搓后处理）→ 量化到 C 大调目标音。
-  basic-pitch 是成熟的音频转 MIDI 方案，比逐帧音高追踪 + 手工后处理更干净。
-- 备选引擎：`--engine crepe`（深度学习音高追踪 + 轮廓法，需 torch）、
-  `--engine autocorr`（经典自相关，最轻）。
-- 和弦伴奏由 chroma 模板匹配估计（量化到 C 大调低音区），属于粗略近似，
-  如需纯旋律可用 `--no-chords`。
-- 歌曲若非 C 大调，旋律与和弦都会量化到 C 大调（轮廓保留、绝对音高有整体偏移）。
+- 提取流程（默认）：**Spotify Basic Pitch 直接对原音频做音频转 MIDI**
+  （输出音符的起始/结束/音高）→ 量化到 C 大调目标音。不做人声分离、不附带和弦，
+  `--onset`（默认 0.3，越小音符越多）调节密度。
+- 备选引擎：`--engine crepe`（深度学习音高追踪 + 轮廓法，需 torch，可选 `--separate`
+  人声分离）、`--engine autocorr`（经典自相关，最轻）。
+- 歌曲若非 C 大调，音符会量化到 C 大调（轮廓保留、绝对音高有整体偏移）。
 - 按键注入目前仅支持 Windows；`--dry-run` 可在任意平台安全预览。
 
 ## 按键注入故障排查

@@ -41,8 +41,8 @@ def extract_main(argv=None):
     p.add_argument("--shifts", type=int, default=1, help="分离 shift-trick 次数（默认 1，越大越稳但更慢）")
     p.add_argument("--prominence", type=float, default=2.0,
                    help="转折点最小音高差（半音，默认 2.0；越小音符越多越碎）")
-    p.add_argument("--onset", type=float, default=0.5,
-                   help="basic-pitch 音符起始阈值 0~1（默认 0.5；越小音符越多）")
+    p.add_argument("--onset", type=float, default=0.3,
+                   help="basic-pitch 音符起始阈值 0~1（默认 0.3；越小音符越多）")
     p.add_argument("--frame", type=float, default=0.3,
                    help="basic-pitch 帧阈值 0~1（默认 0.3）")
     p.add_argument("--no-chords", action="store_true", help="不估计和弦伴奏（只输出旋律）")

@@ -415,38 +415,19 @@ def _estimate_chords(audio_path, hop_time=0.5):
     return out
 
 
-def _extract_basicpitch(audio_path, separate=True, separate_model="htdemucs",
-                        device="auto", shifts=1, fmin=260.0, fmax=1000.0,
-                        min_duration=0.10, onset_threshold=0.5, frame_threshold=0.3):
-    """用 Spotify Basic Pitch（成熟的音频转 MIDI 方案）提取音符事件。"""
+def _extract_basicpitch(audio_path, fmin=260.0, fmax=1000.0,
+                        min_duration=0.10, onset_threshold=0.3, frame_threshold=0.3):
+    """用 Spotify Basic Pitch（音频转 MIDI）直接对原音频提取音符事件。"""
     from basic_pitch.inference import predict
 
-    wav_path = audio_path
-    tmp = None
-    if separate:
-        from . import synth
-        from .separate import separate_vocals
-        vocals, vsr = separate_vocals(audio_path, separate_model, device=device,
-                                      shifts=shifts, sr_out=22050)
-        fd, tmp = tempfile.mkstemp(suffix=".wav", prefix="bp_vocals_")
-        os.close(fd)
-        synth.write_wav(tmp, vocals, vsr)
-        wav_path = tmp
-    try:
-        _, _, note_events = predict(
-            wav_path,
-            onset_threshold=onset_threshold,
-            frame_threshold=frame_threshold,
-            minimum_note_length=max(30.0, min_duration * 1000.0),
-            minimum_frequency=fmin,
-            maximum_frequency=fmax,
-        )
-    finally:
-        if tmp:
-            try:
-                os.remove(tmp)
-            except OSError:
-                pass
+    _, _, note_events = predict(
+        audio_path,
+        onset_threshold=onset_threshold,
+        frame_threshold=frame_threshold,
+        minimum_note_length=max(30.0, min_duration * 1000.0),
+        minimum_frequency=fmin,
+        maximum_frequency=fmax,
+    )
 
     notes = []
     for start, end, pitch, amp, bends in note_events:
@@ -504,15 +485,14 @@ def extract_melody(audio_path, sr=None, engine="basicpitch", fmin=260.0, fmax=10
                    smooth=5, smooth_frames=5, min_prominence=2.0,
                    model="full", batch_size=None, device="auto", decoder="argmax",
                    separate=True, separate_model="htdemucs", shifts=1, chords=True,
-                   chord_hop=2.0, onset_threshold=0.5, frame_threshold=0.3):
+                   chord_hop=2.0, onset_threshold=0.3, frame_threshold=0.3):
     """完整提取流程，返回可直接 JSON 序列化的字典。
 
     engine: basicpitch（默认，Spotify 音频转 MIDI）/ crepe / autocorr。
     """
     if engine == "basicpitch":
         notes = _extract_basicpitch(
-            audio_path, separate=separate, separate_model=separate_model,
-            device=device, shifts=shifts, fmin=fmin, fmax=fmax,
+            audio_path, fmin=fmin, fmax=fmax,
             min_duration=min_duration, onset_threshold=onset_threshold,
             frame_threshold=frame_threshold)
         try:
@@ -521,6 +501,7 @@ def extract_melody(audio_path, sr=None, engine="basicpitch", fmin=260.0, fmax=10
         except Exception:
             duration = 0.0
         sr = 22050
+        chord_list = []      # 直接用 basic-pitch，不用自定义和弦
     else:
         notes, duration, sr = _extract_contour(
             audio_path, sr=sr, engine=engine, fmin=fmin, fmax=fmax,
@@ -530,8 +511,7 @@ def extract_melody(audio_path, sr=None, engine="basicpitch", fmin=260.0, fmax=10
             smooth_frames=smooth_frames, min_prominence=min_prominence,
             model=model, batch_size=batch_size, device=device, decoder=decoder,
             separate=separate, separate_model=separate_model, shifts=shifts)
-
-    chord_list = _estimate_chords(audio_path, chord_hop) if chords else []
+        chord_list = _estimate_chords(audio_path, chord_hop) if chords else []
 
     counts = {r: 0 for r in REGISTERS}
     for n in notes:
@@ -547,8 +527,8 @@ def extract_melody(audio_path, sr=None, engine="basicpitch", fmin=260.0, fmax=10
             "engine": engine,
             "model": ("basic-pitch" if engine == "basicpitch"
                       else (model if engine == "crepe" else None)),
-            "separated": bool(separate),
-            "separate_model": separate_model if separate else None,
+            "separated": bool(separate and engine != "basicpitch"),
+            "separate_model": separate_model if (separate and engine != "basicpitch") else None,
             "fmin": fmin,
             "fmax": fmax,
             "min_duration": min_duration,
