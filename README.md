@@ -20,9 +20,11 @@ melody_ai/
   notes.py     # 音符 <-> 按键映射
   extract.py   # 旋律提取（CREPE 深度学习音高追踪 + 量化）
   play.py      # 按键注入（Windows ctypes SendInput）
+  synth.py     # 音符合成（WAV 试听）
   cli.py       # 命令行入口
 extract_melody.py   # 提取入口
 play_melody.py      # 回放入口
+preview_melody.py   # 试听入口（不开游戏听旋律）
 ```
 
 ## 依赖与运行
@@ -39,8 +41,22 @@ uv run python extract_melody.py "鸣潮先约电台,jixwang,Tarokiki - 远航星
 # 2) 回放（先把焦点切到目标窗口，默认 3 秒倒计时）
 uv run python play_melody.py melody.json
 
+# 3) 试听（不开游戏：把旋律合成音频并播放）
+uv run python preview_melody.py melody.json
+
 # 只想打印、不真正按键（测试用）
 uv run python play_melody.py melody.json --dry-run --limit 20
+```
+
+### 试听预览（不开游戏）
+
+`preview_melody.py` 把提取出的音符按其频率/起止时间合成音频，用标准库
+winsound 播放，也可存成 WAV。
+
+```bash
+uv run python preview_melody.py melody.json            # 播放整曲（piano 音色）
+uv run python preview_melody.py melody.json --limit 30 # 只听前 30 个音
+uv run python preview_melody.py melody.json --wave sine --no-play -o p.wav  # 只存文件
 ```
 
 > 提取依赖 ffmpeg（解码）、numpy（数值）与 torch + torchcrepe（CREPE 深度学习模型，
@@ -91,6 +107,8 @@ uv run python extract_melody.py "歌曲.flac" --model tiny
   `--periodicity` 调节 CREPE 置信度阈值，`--min-dur` 过滤短噪声，`--conf` 为经典引擎阈值。
 - `play_melody.py`：`--tempo` 倍速、`--countdown` 倒计时、`--hold` 按键时长、
   `--hold-notes` 长音、`--limit` 只播前 N 个、`--dry-run` 只打印。
+- `preview_melody.py`：`--wave piano|sine|triangle|square` 选音色、`--tempo` 倍速、
+  `--limit` 只听前 N 个音、`--no-play` 只存不播、`-o` 指定输出 WAV。
 
 ## 说明与限制
 

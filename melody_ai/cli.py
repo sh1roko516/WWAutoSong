@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 
-from . import extract, play
+from . import extract, play, synth
 
 
 def extract_main(argv=None):
@@ -90,3 +90,41 @@ def play_main(argv=None):
         dry_run=args.dry_run, limit=args.limit,
         method=args.method, extra_info=args.extra_info,
     )
+
+
+def preview_main(argv=None):
+    p = argparse.ArgumentParser(
+        prog="preview-melody",
+        description="把提取出的旋律合成为音频并播放/保存，不开游戏即可试听。",
+    )
+    p.add_argument("melody", help="旋律 JSON 文件")
+    p.add_argument("-o", "--out", default="preview.wav", help="输出 WAV 路径（默认 preview.wav）")
+    p.add_argument("--wave", choices=list(synth.WAVE_TYPES), default="piano",
+                   help="音色：piano(默认) / sine / triangle / square")
+    p.add_argument("--tempo", type=float, default=1.0, help="播放倍速（默认 1.0）")
+    p.add_argument("--sr", type=int, default=44100, help="采样率（默认 44100）")
+    p.add_argument("--amp", type=float, default=0.4, help="振幅 0~1（默认 0.4）")
+    p.add_argument("--limit", type=int, default=None, help="只预览前 N 个音符")
+    p.add_argument("--no-play", action="store_true", help="只生成文件，不自动播放")
+    args = p.parse_args(argv)
+
+    song = play.load_song(args.melody)
+    notes = song["notes"][:args.limit] if args.limit else song["notes"]
+    sub = dict(song, notes=notes)
+    print(f"已加载 {args.melody}: 预览 {len(notes)} 个音符")
+
+    x = synth.render(sub, sr=args.sr, tempo=args.tempo, wave_type=args.wave, amp=args.amp)
+    synth.write_wav(args.out, x, args.sr)
+    dur = len(x) / args.sr
+    print(f"已合成 -> {args.out}  (时长 {dur:.1f}s, 音色 {args.wave})")
+
+    if args.no_play:
+        print("已跳过播放。")
+        return
+    print("正在播放（Ctrl+C 停止）...")
+    try:
+        synth.play_wav(args.out)
+    except KeyboardInterrupt:
+        print("\n已停止。")
+    except Exception as e:
+        print(f"自动播放失败（可手动打开 {args.out}）：{e}")
