@@ -20,7 +20,7 @@ html, body {
   background: var(--bg);
   color: var(--text);
   font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 header {
@@ -68,8 +68,9 @@ main { padding: 16px; }
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 16px;
-  max-width: 900px;
+  padding: 22px;
+  margin: 0 auto;
+  width: min(920px, 94vw);
 }
 
 h3 { margin: 20px 0 8px; font-size: 15px; color: var(--text); }
@@ -180,3 +181,50 @@ button.big { padding: 10px 20px; font-size: 15px; }
 /* 回放 */
 .play-buttons { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
 audio { width: 100%; margin-top: 6px; }
+
+/* 右键菜单 */
+.ctx-menu {
+  position: fixed;
+  z-index: 1000;
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px;
+  min-width: 160px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.4);
+}
+.ctx-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 8px 12px;
+  color: var(--text);
+  border-radius: 5px;
+}
+.ctx-menu button:hover { background: var(--accent2); color: #fff; }
+.ctx-menu button.danger:hover { background: var(--danger); }
+
+/* 弹窗 */
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1001;
+}
+.modal {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  width: min(420px, 92vw);
+}
+.modal h3 { margin-top: 0; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+
+/* 编辑画布高度 */
+#timeline { height: 570px; }

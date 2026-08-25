@@ -19,12 +19,15 @@ WEB_DIR = Path(__file__).parent / "web"
 INSTALL_DIR = Path(__file__).resolve().parent.parent
 UPLOAD_DIR = INSTALL_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
+SONGS_DIR = INSTALL_DIR / "songs"
+SONGS_DIR.mkdir(exist_ok=True)
 
 app = FastAPI(title="WWAutoSong")
 
 STATE = {
     "song": None,
     "song_path": None,
+    "song_name": None,
     "playing": False,
     "config": config_mod.load(),
 }
@@ -93,7 +96,14 @@ def compute(file: UploadFile = File(...)):
     )
     song = extract.extract_melody(str(tmp), **kwargs)
     STATE["song"] = song
-    STATE["song_path"] = None
+    # 自动保存到 songs 文件夹（文件名取音频名）
+    stem = Path(file.filename).stem or "song"
+    name = f"{stem}.json"
+    (SONGS_DIR / name).write_text(json.dumps(song, ensure_ascii=False, indent=2),
+                                  encoding="utf-8")
+    STATE["song_path"] = str(SONGS_DIR / name)
+    STATE["song_name"] = name
+    song.setdefault("meta", {})["file"] = name
     return song
 
 
@@ -115,29 +125,50 @@ def set_song(song: dict):
 
 @app.post("/api/song/save")
 def save_song(body: dict):
-    path = body.get("path") or STATE.get("song_path") or str(INSTALL_DIR / "melody.json")
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(STATE["song"], f, ensure_ascii=False, indent=2)
-    STATE["song_path"] = path
-    return {"ok": True, "path": path}
+    name = (body.get("name") or STATE.get("song_name") or "melody.json").strip()
+    if not name.endswith(".json"):
+        name += ".json"
+    path = SONGS_DIR / name
+    song = STATE["song"] or {}
+    song.setdefault("meta", {})["file"] = name
+    path.write_text(json.dumps(song, ensure_ascii=False, indent=2), encoding="utf-8")
+    STATE["song_path"] = str(path)
+    STATE["song_name"] = name
+    return {"ok": True, "path": str(path), "name": name}
 
 
 @app.post("/api/song/open")
 def open_song(body: dict):
-    path = body["path"]
-    with open(path, "r", encoding="utf-8") as f:
+    name = body.get("name") or body.get("path")
+    p = Path(name)
+    if not p.is_absolute():
+        p = SONGS_DIR / name
+    with open(p, "r", encoding="utf-8") as f:
         STATE["song"] = json.load(f)
-    STATE["song_path"] = path
+    STATE["song_path"] = str(p)
+    STATE["song_name"] = p.name
     return STATE["song"]
+
+
+@app.post("/api/song/upload")
+def upload_song(file: UploadFile = File(...)):
+    name = Path(file.filename).name or "upload.json"
+    if not name.endswith(".json"):
+        name += ".json"
+    data = json.loads(file.file.read().decode("utf-8"))
+    (SONGS_DIR / name).write_text(json.dumps(data, ensure_ascii=False, indent=2),
+                                  encoding="utf-8")
+    STATE["song"] = data
+    STATE["song_path"] = str(SONGS_DIR / name)
+    STATE["song_name"] = name
+    return {"ok": True, "name": name, "song": data}
 
 
 @app.get("/api/song/list")
 def list_songs():
-    """列出安装目录下的 *.json 旋律文件，供编辑器打开。"""
+    """列出 songs 文件夹下的 *.json 旋律文件。"""
     files = []
-    for p in sorted(INSTALL_DIR.glob("*.json")):
-        if p.name == "config.json":
-            continue
+    for p in sorted(SONGS_DIR.glob("*.json")):
         files.append({"name": p.name, "path": str(p)})
     return {"files": files}
 

@@ -82,12 +82,15 @@
     <!-- ============ 分页 2：编辑 ============ -->
     <section id="tab-edit" class="tab">
       <div class="toolbar">
+        <button id="btn-play" class="primary">▶ 播放</button>
+        <select id="song-select" title="选择已有旋律"></select>
         <button id="btn-open">打开</button>
-        <button id="btn-save" class="primary">保存</button>
+        <button id="btn-upload">上传旋律</button>
+        <button id="btn-save">保存</button>
         <button id="btn-merge">合并同音</button>
         <button id="btn-del">删除选中</button>
-        <button id="btn-preview-edit">试听</button>
-        <span class="hint">单击选中 · 拖动移动 · 拖动右缘改时长 · 双击空白加音 · Delete 删除</span>
+        <input type="file" id="json-input" accept=".json,application/json" hidden>
+        <span class="hint">单击选中 · 拖动移动 · 拖右缘改时长 · 双击加音 · 右键菜单 · 滚轮平移 · Ctrl+滚轮缩放 · 空格播放/暂停</span>
       </div>
 
       <div class="meta-panel">
@@ -103,6 +106,27 @@
       </div>
       <div id="editor-status" class="status-text"></div>
     </section>
+
+    <!-- 右键菜单 -->
+    <div id="ctx-menu" class="ctx-menu" hidden></div>
+
+    <!-- 音符编辑弹窗 -->
+    <div id="note-modal" class="modal-mask" hidden>
+      <div class="modal">
+        <h3>编辑音符</h3>
+        <div class="grid">
+          <label>起始(s) <input type="number" id="nm-start" step="0.01" min="0"></label>
+          <label>时长(s) <input type="number" id="nm-dur" step="0.01" min="0.05"></label>
+          <label>按键
+            <select id="nm-key"></select>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button id="nm-ok" class="primary">确定</button>
+          <button id="nm-cancel">取消</button>
+        </div>
+      </div>
+    </div>
 
     <!-- ============ 分页 3：回放 ============ -->
     <section id="tab-play" class="tab">
