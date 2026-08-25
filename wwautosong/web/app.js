@@ -159,6 +159,9 @@ function regOf(key) {
 function setupEditor() {
   const labels = $("track-labels");
   if (!labels.children.length) {
+    const spacer = document.createElement("div");
+    spacer.className = "lbl ruler-spacer";
+    labels.appendChild(spacer);
     TRACKS.forEach((k) => {
       const d = document.createElement("div");
       d.className = "lbl " + regOf(k);
@@ -564,11 +567,23 @@ function markAudioDirty() { audioDirty = true; }
 
 async function ensureAudio() {
   if (!audioDirty && audioEl.src) return;
+  const keepPos = editor.playhead;
   syncMetaToSong();
   song.notes = notes;
   await api("/api/song", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(song) });
   audioEl.src = "/api/preview?t=" + Date.now();
   audioDirty = false;
+  await waitForAudioMeta();
+  if (keepPos > 0) {
+    try { audioEl.currentTime = Math.min(keepPos, audioEl.duration || keepPos); } catch (e) {}
+  }
+}
+
+function waitForAudioMeta() {
+  return new Promise(res => {
+    if (audioEl.readyState >= 1) return res();
+    audioEl.addEventListener("loadedmetadata", () => res(), { once: true });
+  });
 }
 
 async function playPauseEditor() {
