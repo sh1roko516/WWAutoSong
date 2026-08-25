@@ -21,6 +21,7 @@ UPLOAD_DIR = INSTALL_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
 SONGS_DIR = INSTALL_DIR / "songs"
 SONGS_DIR.mkdir(exist_ok=True)
+ASSETS_DIR = Path(__file__).parent / "assets"
 
 app = FastAPI(title="WWAutoSong")
 
@@ -73,6 +74,17 @@ def set_config(cfg: dict):
 @app.get("/api/mapping")
 def get_mapping():
     return {"keys": KEY_TO_INFO, "note_len": NOTE_LEN}
+
+
+@app.get("/api/sample/{key}")
+def get_sample(key: str):
+    """返回某个按键对应的古琴样本（供编辑器试听单个音）。"""
+    key = key.upper()
+    wav_dir = ASSETS_DIR / "wavs"
+    if wav_dir.exists():
+        for p in sorted(wav_dir.glob(f"{key}_*.wav")):
+            return FileResponse(str(p), media_type="audio/wav")
+    return JSONResponse({"error": "无该音样本"}, status_code=404)
 
 
 # --------------------------------------------------------------------------- #

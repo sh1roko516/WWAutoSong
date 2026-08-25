@@ -151,6 +151,30 @@ $("btn-compute").addEventListener("click", async () => {
 // --------------------------------------------------------------------------- #
 // 编辑器
 // --------------------------------------------------------------------------- #
+let audioCtx = null;
+const sampleCache = {};
+function ensureAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+async function playNotePreview(key) {
+  key = key.toUpperCase();
+  const ctx = ensureAudioCtx();
+  try {
+    if (!sampleCache[key]) {
+      const resp = await fetch(`/api/sample/${key}`);
+      if (!resp.ok) return;
+      const buf = await resp.arrayBuffer();
+      sampleCache[key] = await ctx.decodeAudioData(buf);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = sampleCache[key];
+    src.connect(ctx.destination);
+    src.start();
+  } catch (e) { /* 忽略试听错误 */ }
+}
+
 function regOf(key) {
   if ("QWERTYU".includes(key)) return "hi";
   if ("ASDFGHJ".includes(key)) return "mid";
@@ -168,6 +192,21 @@ function setupEditor() {
       d.className = "lbl " + regOf(k);
       d.textContent = k;
       labels.appendChild(d);
+    });
+  }
+  // 试听列（点一下播放该音）
+  const playLabels = $("play-labels");
+  if (!playLabels.children.length) {
+    const spacer = document.createElement("div");
+    spacer.className = "spacer";
+    playLabels.appendChild(spacer);
+    TRACKS.forEach((k) => {
+      const d = document.createElement("div");
+      d.className = "pl";
+      d.textContent = "▶";
+      d.title = `试听 ${k}${keyInfo[k] ? " · " + keyInfo[k].note : ""}`;
+      d.addEventListener("click", () => playNotePreview(k));
+      playLabels.appendChild(d);
     });
   }
   if (song && song.meta) {
@@ -463,6 +502,17 @@ function mergeSamePitchAction() {
 }
 
 // 工具栏
+$("btn-new").addEventListener("click", () => {
+  if (notes.length && !confirm("新建会清空当前编辑内容，确认？")) return;
+  song = { meta: { title: "新建曲谱", artist: "", bpm: "", note: "" }, notes: [], chords: [] };
+  notes = [];
+  editor.playhead = 0;
+  editor.selected = null;
+  setupEditor();
+  render();
+  markAudioDirty();
+  setStatus("已新建空白曲谱（双击轨道加音）", "ok");
+});
 $("btn-play").addEventListener("click", () => playPauseEditor());
 $("btn-open").addEventListener("click", openSelectedSong);
 $("btn-upload").addEventListener("click", () => $("json-input").click());
