@@ -9,6 +9,7 @@ from __future__ import annotations
 import ctypes
 import json
 import sys
+import threading
 import time
 from ctypes import wintypes
 
@@ -189,54 +190,160 @@ def load_song(path: str) -> dict:
         return json.load(f)
 
 
-# 回放控制状态（供 GUI 线程暂停/停止/重来/跳转）
-_CTRL = {"pause": False, "stop": False, "pos": 0.0, "total": 0.0, "seek": None}
+class Player:
+    """按键播放器：从设计上支持实时跳转、暂停、停止、进度查询。"""
+
+    def __init__(self):
+        self.notes = []            # [{"start": t, "key": k}, ...] 按 start 排序
+        self.total = 0.0
+        self.position = 0.0
+        self.playing = False
+        self.paused = False
+        self._tempo = 1.0
+        self._hold = 0.08
+        self._send = None
+        self._stop = threading.Event()
+        self._thread = None
+        self._lock = threading.Lock()
+        self._t0 = 0.0            # position=0 对应的墙钟时间
+        self._paused_pos = 0.0
+        self._idx = 0
+
+    def load(self, notes, tempo, hold, send):
+        with self._lock:
+            self.notes = sorted(notes, key=lambda n: n.get("start", 0.0))
+            self.total = max(
+                (n.get("start", 0.0) + n.get("duration", 0.2) for n in self.notes),
+                default=0.0) / tempo
+            self._tempo = tempo
+            self._hold = hold
+            self._send = send
+            self.position = 0.0
+            self.paused = False
+            self._t0 = time.time()
+            self._idx = 0
+
+    def start(self, offset=0.0):
+        self.stop()
+        time.sleep(0.05)
+        self._stop.clear()
+        with self._lock:
+            self.position = max(0.0, min(offset, self.total))
+            self.paused = False
+            self._t0 = time.time() - self.position
+            self._idx = self._first_idx(self.position)
+        self.playing = True
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+
+    def _first_idx(self, t):
+        for i, n in enumerate(self.notes):
+            if n.get("start", 0.0) / self._tempo >= t:
+                return i
+        return len(self.notes)
+
+    def _cur(self):
+        if self.paused:
+            return self._paused_pos
+        return time.time() - self._t0
+
+    def pause(self):
+        with self._lock:
+            if self.playing and not self.paused:
+                self._paused_pos = self._cur()
+                self.paused = True
+                self.position = self._paused_pos
+
+    def resume(self):
+        with self._lock:
+            if self.paused:
+                self.paused = False
+                self._t0 = time.time() - self._paused_pos
+
+    def toggle_pause(self):
+        if self.paused:
+            self.resume()
+        else:
+            self.pause()
+        return self.paused
+
+    def seek(self, t):
+        """实时跳转到第 t 秒。"""
+        t = max(0.0, min(t, self.total))
+        with self._lock:
+            self._t0 = time.time() - t
+            self._paused_pos = t
+            self.position = t
+            self._idx = self._first_idx(t)
+
+    def stop(self):
+        self._stop.set()
+        self.paused = False
+
+    def _run(self):
+        try:
+            while not self._stop.is_set():
+                if self.paused:
+                    time.sleep(0.02)
+                    continue
+                t = time.time() - self._t0
+                self.position = t
+                if self._idx >= len(self.notes) or t >= self.total:
+                    break
+                n = self.notes[self._idx]
+                nt = n.get("start", 0.0) / self._tempo
+                if nt <= t:
+                    self._send(n.get("key", ""))
+                    self._idx += 1
+                else:
+                    delay = self._t0 + nt - time.time()
+                    if delay > 0:
+                        time.sleep(min(0.02, delay))
+        finally:
+            self.playing = False
+            self.position = self.total
+
+
+_PLAYER = Player()
 
 
 def ctrl_reset():
-    _CTRL["pause"] = False
-    _CTRL["stop"] = False
-    _CTRL["pos"] = 0.0
+    _PLAYER.stop()
 
 
 def ctrl_pause():
-    _CTRL["pause"] = True
+    _PLAYER.pause()
 
 
 def ctrl_resume():
-    _CTRL["pause"] = False
+    _PLAYER.resume()
 
 
 def ctrl_toggle_pause():
-    _CTRL["pause"] = not _CTRL["pause"]
-    return _CTRL["pause"]
+    return _PLAYER.toggle_pause()
 
 
 def ctrl_stop():
-    _CTRL["stop"] = True
+    _PLAYER.stop()
 
 
 def ctrl_seek(offset: float):
-    _CTRL["seek"] = offset
+    _PLAYER.seek(offset)
 
 
 def ctrl_pos():
-    return _CTRL["pos"], _CTRL["total"]
+    return _PLAYER.position, _PLAYER.total
 
 
 def is_playing():
-    return not _CTRL["stop"]
+    return _PLAYER.playing
 
 
 def play(notes, tempo=1.0, hold=0.08, countdown=3.0, hold_notes=False,
          dry_run=False, limit=None, method="scan", extra_info=0, chords=None,
          window_title="", window_process="", window_class="UnrealWindow",
          start_offset=0.0):
-    """按时间轴回放旋律 + 和弦伴奏（和弦多键同时按下）。
-
-    window_class/window_title/window_process：PostMessage 目标窗口定位。
-    start_offset：从第几秒开始注入（进度条跳转）。
-    """
+    """回放旋律（基于 Player，支持实时跳转/暂停/停止）。"""
     if not dry_run:
         _ensure_windows()
         _hint_admin()
@@ -246,42 +353,19 @@ def play(notes, tempo=1.0, hold=0.08, countdown=3.0, hold_notes=False,
             print(f"[PostMessage] 未找到目标窗口（类='{window_class}' 标题='{window_title}' "
                   f"进程='{window_process}'），回退为前台输入", flush=True)
             method = "scan"
-    ctrl_reset()
 
     notes = notes[:limit] if limit is not None else notes
-    chords = chords or []
-    if limit is not None and notes:
-        # 只回放到最后一个音符附近，和弦也截断到同一时间窗
-        end_t = max(n["start"] + n["duration"] for n in notes)
-        chords = [c for c in chords if c["start"] < end_t]
 
-    # 旋律相邻间隔（用于长音按住时长）
-    gaps = []
-    prev = None
+    # 展平成单个音符列表（旋律 + 和弦）
+    items = []
     for n in notes:
-        gaps.append(0.0 if prev is None else (n["start"] - prev) / tempo)
-        prev = n["start"]
-
-    # 构造按键事件时间线 (time, key, is_down)
-    events = []
-    for i, n in enumerate(notes):
-        s = n["start"] / tempo
-        if hold_notes:
-            nxt = gaps[i + 1] if i + 1 < len(notes) else n["duration"] / tempo
-            d = max(0.02, min(n["duration"] / tempo, max(nxt * 0.85, 0.02)))
-        else:
-            d = hold
-        events.append((s, n["key"], True))
-        events.append((s + d, n["key"], False))
-    for c in chords:
-        s = c["start"] / tempo
-        e = s + c["duration"] / tempo
+        items.append({"start": n.get("start", 0.0), "key": n.get("key", ""),
+                      "duration": n.get("duration", 0.2)})
+    for c in (chords or []):
+        cs = c.get("start", 0.0)
+        cd = c.get("duration", 0.2)
         for k in c.get("keys", []):
-            events.append((s, k, True))
-            events.append((e, k, False))
-
-    # 同一时刻先按下、后抬起
-    events.sort(key=lambda ev: (ev[0], 0 if ev[2] else 1))
+            items.append({"start": cs, "key": k, "duration": cd})
 
     if countdown > 0:
         print(f"将在 {countdown} 秒后开始，请把焦点切到目标窗口（游戏/应用）...")
@@ -292,41 +376,18 @@ def play(notes, tempo=1.0, hold=0.08, countdown=3.0, hold_notes=False,
         if countdown - whole > 0:
             time.sleep(countdown - whole)
 
-    print(f"开始回放：{len(notes)} 个旋律音 + {len(chords)} 个和弦 "
-          f"（{len(events)} 个按键事件，倍速 x{tempo}，注入方式 {method}）...")
-
-    start_offset = max(0.0, start_offset or 0.0)
-    total = max((t for t, _, _ in events), default=0.0)
-    _CTRL["total"] = total
-    _CTRL["pos"] = start_offset
-
-    t0 = time.time() - start_offset
-    paused_at = None
-    pause_total = 0.0
-    for t, key, down in events:
-        if _CTRL["stop"]:
-            break
-        if t < start_offset:
-            continue
-        while _CTRL["pause"]:
-            if paused_at is None:
-                paused_at = time.time()
-            time.sleep(0.03)
-            if _CTRL["stop"]:
-                break
-        if paused_at is not None:
-            pause_total += time.time() - paused_at
-            paused_at = None
-        delay = (t0 + t + pause_total) - time.time()
-        if delay > 0:
-            time.sleep(delay)
-        _CTRL["pos"] = t
+    def send(key):
         if dry_run:
-            print(f"[{'DOWN' if down else 'UP  '}] {key}  t={t:.2f}s")
+            print(f"[TAP] {key}", flush=True)
         else:
-            _send_key(key, down, method, extra_info)
-    _CTRL["pos"] = total if not _CTRL["stop"] else _CTRL["pos"]
-    print("回放已停止。" if _CTRL["stop"] else "回放结束。")
+            tap(key, hold, method, extra_info)
+
+    print(f"开始回放：{len(items)} 个音符（倍速 x{tempo}，注入方式 {method}）...")
+    _PLAYER.load(items, tempo, hold, send)
+    _PLAYER.start(start_offset)
+    if _PLAYER._thread:
+        _PLAYER._thread.join()
+    print("回放已停止。" if _PLAYER._stop.is_set() else "回放结束。")
 
 
 def probe(key="A", repeat=3, interval=0.6, hold=0.08, countdown=3.0,

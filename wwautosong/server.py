@@ -275,6 +275,13 @@ def play_start(body: dict | None = None):
     return {"ok": True}
 
 
+@app.post("/api/play/seek")
+def play_seek(body: dict | None = None):
+    offset = float((body or {}).get("offset", 0.0))
+    play.ctrl_seek(offset)
+    return {"ok": True}
+
+
 @app.post("/api/play/pause")
 def play_pause():
     paused = play.ctrl_toggle_pause()

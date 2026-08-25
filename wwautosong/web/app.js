@@ -755,8 +755,8 @@ $("inject-progress").addEventListener("change", () => {
   if (songTotal <= 0) return;
   const off = ($("inject-progress").value / 1000) * songTotal;
   if (injectPlaying) {
-    // 播放中：重启注入到该位置
-    api("/api/play/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ start_offset: off }) });
+    // 播放中：实时跳转
+    api("/api/play/seek", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offset: off }) });
   } else {
     seekOffset = off;
     updateInjectUI();
