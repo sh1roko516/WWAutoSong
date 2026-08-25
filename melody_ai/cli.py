@@ -30,8 +30,8 @@ def extract_main(argv=None):
     p.add_argument("--fmin", type=float, default=260.0, help="最低频率 Hz（默认 260，过低会混入低音伴奏）")
     p.add_argument("--fmax", type=float, default=1000.0, help="最高频率 Hz（默认 1000）")
     p.add_argument("--min-dur", type=float, default=0.10, help="最短音符时长秒（默认 0.10，过滤碎音）")
-    p.add_argument("--merge-gap", type=float, default=0.15,
-                   help="同音间隙合并阈值秒（默认 0.15，把短暂静音切开的持续音合并）")
+    p.add_argument("--merge-gap", type=float, default=0.12,
+                   help="同音音符始末间隙合并阈值秒（默认 0.12≈十六分音符；0=不合并）")
     p.add_argument("--periodicity", type=float, default=0.5, help="CREPE 置信度阈值 0~1（默认 0.5）")
     p.add_argument("--conf", type=float, default=0.6, help="自相关置信度阈值 0~1（仅 autocorr）")
     p.add_argument("--no-separate", action="store_true",

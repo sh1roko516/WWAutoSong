@@ -415,6 +415,26 @@ def _estimate_chords(audio_path, hop_time=0.5):
     return out
 
 
+def _merge_same_pitch(notes, gap):
+    """合并同音音符：同一音高、始末间隙 <= gap 的相邻音符合并成一个（复音感知）。
+
+    gap 取一个音乐时长（如十六分音符），用于把被 basic-pitch 切碎的持续音拼回。
+    """
+    out = []
+    last = {}  # midi -> out 中的下标
+    for n in notes:
+        midi = n["midi"]
+        if midi in last:
+            prev = out[last[midi]]
+            prev_end = prev["start"] + prev["duration"]
+            if n["start"] - prev_end <= gap:
+                prev["duration"] = round(n["start"] + n["duration"] - prev["start"], 4)
+                continue
+        out.append(n)
+        last[midi] = len(out) - 1
+    return out
+
+
 def _map_pitch(pitch, median_octave):
     """把（已移调）音高映射到 21 键：按 C 大调音级 + 相对八度折叠。
 
@@ -448,11 +468,12 @@ def _map_pitch(pitch, median_octave):
     }
 
 
-def _extract_basicpitch(audio_path, transpose="auto", adaptive=True):
+def _extract_basicpitch(audio_path, transpose="auto", adaptive=True, merge_gap=0.12):
     """Basic Pitch 直出：默认参数（与官方 demo 一致），仅做移调 + 映射到 21 键。
 
     transpose: "auto"=自动检测调性并移到 C 大调 / 0 或 None=不移调 / 整数=手动移调半音。
     adaptive: True=按音域自适应折叠八度（方案 D），False=固定 C3~B5。
+    merge_gap: 同音音符始末间隙合并阈值（秒），<= 该值则合并为一个音符。
     """
     from basic_pitch.inference import predict
     from .chords import PITCHES, detect_tonic
@@ -480,6 +501,10 @@ def _extract_basicpitch(audio_path, transpose="auto", adaptive=True):
         info["duration"] = round(end - start, 4)
         notes.append(info)
     notes.sort(key=lambda n: n["start"])
+    if merge_gap > 0:
+        before = len(notes)
+        notes = _merge_same_pitch(notes, merge_gap)
+        print(f"[合并] 同音间隙 <= {merge_gap}s 合并：{before} -> {len(notes)} 个音符", flush=True)
     return notes
 
 
@@ -525,7 +550,7 @@ def _extract_contour(audio_path, sr=None, engine="crepe", fmin=260.0, fmax=1000.
 
 def extract_melody(audio_path, sr=None, engine="basicpitch", fmin=260.0, fmax=1000.0,
                    win=2048, hop=512, hop_ms=10.0, min_duration=0.10,
-                   merge_gap=0.15, conf_thresh=0.6, periodicity_thresh=0.5,
+                   merge_gap=0.12, conf_thresh=0.6, periodicity_thresh=0.5,
                    smooth=5, smooth_frames=5, min_prominence=2.0,
                    model="full", batch_size=None, device="auto", decoder="argmax",
                    separate=True, separate_model="htdemucs", shifts=1, chords=True,
@@ -535,7 +560,8 @@ def extract_melody(audio_path, sr=None, engine="basicpitch", fmin=260.0, fmax=10
     engine: basicpitch（默认，Spotify 音频转 MIDI，默认参数直出）/ crepe / autocorr。
     """
     if engine == "basicpitch":
-        notes = _extract_basicpitch(audio_path, transpose=transpose, adaptive=adaptive)
+        notes = _extract_basicpitch(audio_path, transpose=transpose, adaptive=adaptive,
+                                    merge_gap=merge_gap)
         try:
             import librosa
             duration = round(float(librosa.get_duration(filename=audio_path)), 3)
