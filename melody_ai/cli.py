@@ -41,14 +41,28 @@ def play_main(argv=None):
         prog="play-melody",
         description="读取旋律 JSON，映射到键盘按键并自动输入。",
     )
-    p.add_argument("melody", help="旋律 JSON 文件")
+    p.add_argument("melody", nargs="?", help="旋律 JSON 文件（--probe 测试模式下可省略）")
     p.add_argument("--countdown", type=float, default=3.0, help="开始前倒计时秒（默认 3）")
     p.add_argument("--tempo", type=float, default=1.0, help="回放倍速（默认 1.0）")
-    p.add_argument("--hold", type=float, default=0.06, help="按键时长秒（默认 0.06）")
+    p.add_argument("--hold", type=float, default=0.08, help="按键时长秒（默认 0.08，游戏不识别可加大）")
     p.add_argument("--hold-notes", action="store_true", help="长音：按满音符时长")
     p.add_argument("--limit", type=int, default=None, help="只回放前 N 个音符")
+    p.add_argument("--method", choices=["scan", "scan_vk", "vk"], default="scan",
+                   help="按键注入方式：scan=纯扫描码(默认) / scan_vk=扫描码+虚拟键 / vk=仅虚拟键")
+    p.add_argument("--extra-info", type=int, default=0,
+                   help="dwExtraInfo 值（部分游戏/反外挂据此过滤注入，可试 0x1234 等非 0 值）")
     p.add_argument("--dry-run", action="store_true", help="只打印，不真正按键")
+    p.add_argument("--probe", action="store_true", help="测试模式：只按一个键若干次验证注入")
+    p.add_argument("--probe-key", default="A", help="测试按键（默认 A）")
     args = p.parse_args(argv)
+
+    if args.probe:
+        play.probe(args.probe_key, countdown=args.countdown, hold=args.hold,
+                   method=args.method, extra_info=args.extra_info)
+        return
+
+    if not args.melody:
+        p.error("需要提供旋律 JSON 文件，或使用 --probe 进入测试模式")
 
     song = play.load_song(args.melody)
     print(f"已加载 {args.melody}: {song['meta']['total_notes']} 个音符")
@@ -56,4 +70,5 @@ def play_main(argv=None):
         song["notes"], tempo=args.tempo, hold=args.hold,
         countdown=args.countdown, hold_notes=args.hold_notes,
         dry_run=args.dry_run, limit=args.limit,
+        method=args.method, extra_info=args.extra_info,
     )

@@ -76,3 +76,19 @@ uv run python play_melody.py melody.json --dry-run --limit 20
 - 若要接更强的神经网络模型（如 CREPE / basic-pitch），可在 `extract.py` 的
   `track_pitch` 处替换为模型推理，量化与输出格式保持不变。
 - 按键注入目前仅支持 Windows；`--dry-run` 可在任意平台安全预览。
+
+## 按键注入故障排查
+
+若游戏里「没反应」，按顺序排查：
+
+1. **先测记事本**：`uv run python play_melody.py --probe --countdown 3`
+   切到记事本，倒计时后应输出 `A`。若有输出说明注入本身正常，问题在游戏侧；
+   无输出则换方式：`--probe --method vk`。
+2. **管理员权限**（最常见原因）：若游戏以管理员身份运行，本脚本也必须以管理员运行，
+   否则按键会被 UIPI 拦截。右键终端 → 以管理员身份运行，再执行。
+3. **换注入方式**：`--method scan`（默认）/ `scan_vk` / `vk` 逐个试。
+4. **加长按键时长**：`--hold 0.12`（部分游戏轮询较慢，短按会被忽略）。
+5. **dwExtraInfo**：部分游戏/反外挂会过滤合成输入，试 `--extra-info 0x1234`。
+6. **仍无反应**：说明该游戏用 RawInput / DirectInput / 反作弊直接忽略
+   `SendInput`（Windows 会把注入事件标记为 `LLKHF_INJECTED`）。这种情况
+   需要驱动级注入（如 Interception 驱动），超出本脚本范围。

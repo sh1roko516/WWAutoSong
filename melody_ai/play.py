@@ -1,7 +1,7 @@
 """读取旋律文件，映射到键盘按键并自动输入。
 
-在 Windows 上通过 ctypes 调用 user32.SendInput 注入键盘事件（扫描码 + 虚拟键码），
-无需任何第三方库，绝大多数游戏/应用都能识别。
+在 Windows 上通过 ctypes 调用 user32.SendInput 注入键盘事件，
+支持多种注入方式（纯扫描码 / 虚拟键码 / 两者），并附测试模式。
 """
 
 from __future__ import annotations
@@ -23,6 +23,13 @@ INPUT_KEYBOARD = 1
 KEYEVENTF_KEYUP = 0x0002
 KEYEVENTF_SCANCODE = 0x0008
 ULONG_PTR = ctypes.c_size_t
+
+# 注入方式说明（供提示/文档使用）
+METHODS = {
+    "scan": "纯扫描码（wVk=0，最通用，多数游戏可识别）",
+    "scan_vk": "扫描码 + 虚拟键码（同时设置）",
+    "vk": "仅虚拟键码（等价 keybd_event）",
+}
 
 
 class KEYBDINPUT(ctypes.Structure):
@@ -67,23 +74,45 @@ def _ensure_windows():
         raise RuntimeError("按键注入目前仅支持 Windows（使用 SendInput）")
 
 
-def _send_key(key: str, down: bool):
+def _is_admin() -> bool:
+    try:
+        return bool(ctypes.windll.shell32.IsUserAnAdmin())
+    except Exception:
+        return False
+
+
+def _hint_admin():
+    if not _is_admin():
+        print("提示：当前不是管理员权限。若目标游戏以管理员运行，请同样以管理员身份"
+              "运行本脚本（否则按键会被 UIPI 拦截、游戏无反应）。", flush=True)
+
+
+def _send_key(key: str, down: bool, method: str = "scan", extra_info: int = 0):
     key = key.upper()
     inp = INPUT()
     inp.type = INPUT_KEYBOARD
-    inp.union.ki.wVk = ord(key)
-    inp.union.ki.wScan = SCANCODES[key]
-    inp.union.ki.dwFlags = KEYEVENTF_SCANCODE | (0 if down else KEYEVENTF_KEYUP)
     inp.union.ki.time = 0
-    inp.union.ki.dwExtraInfo = 0
+    inp.union.ki.dwExtraInfo = extra_info
+    if method == "vk":
+        inp.union.ki.wVk = ord(key)
+        inp.union.ki.wScan = 0
+        inp.union.ki.dwFlags = 0 if down else KEYEVENTF_KEYUP
+    elif method == "scan_vk":
+        inp.union.ki.wVk = ord(key)
+        inp.union.ki.wScan = SCANCODES[key]
+        inp.union.ki.dwFlags = KEYEVENTF_SCANCODE | (0 if down else KEYEVENTF_KEYUP)
+    else:  # scan：纯扫描码（最通用）
+        inp.union.ki.wVk = 0
+        inp.union.ki.wScan = SCANCODES[key]
+        inp.union.ki.dwFlags = KEYEVENTF_SCANCODE | (0 if down else KEYEVENTF_KEYUP)
     ctypes.windll.user32.SendInput(1, ctypes.byref(inp), ctypes.sizeof(inp))
 
 
-def tap(key: str, hold: float = 0.06):
+def tap(key: str, hold: float = 0.08, method: str = "scan", extra_info: int = 0):
     """按下并抬起一个按键。"""
-    _send_key(key, True)
+    _send_key(key, True, method, extra_info)
     time.sleep(hold)
-    _send_key(key, False)
+    _send_key(key, False, method, extra_info)
 
 
 def load_song(path: str) -> dict:
@@ -91,19 +120,16 @@ def load_song(path: str) -> dict:
         return json.load(f)
 
 
-def play(notes, tempo=1.0, hold=0.06, countdown=3.0, hold_notes=False,
-         dry_run=False, limit=None):
-    """按时间轴回放音符。
-
-    tempo 为倍速；countdown 为开始前的倒计时秒数（方便切换到目标窗口）；
-    hold_notes 为 True 时按满音符时长（长音），否则固定按键时长 hold。
-    """
+def play(notes, tempo=1.0, hold=0.08, countdown=3.0, hold_notes=False,
+         dry_run=False, limit=None, method="scan", extra_info=0):
+    """按时间轴回放音符。tempo 为倍速，countdown 为开始前倒计时秒数。"""
     if not dry_run:
         _ensure_windows()
+        _hint_admin()
 
     total = len(notes) if limit is None else min(limit, len(notes))
 
-    # 预计算相邻音符的时间间隔与可按住时长
+    # 预计算相邻音符时间间隔与可按住时长
     gaps = []
     prev = None
     for n in notes:
@@ -127,7 +153,7 @@ def play(notes, tempo=1.0, hold=0.06, countdown=3.0, hold_notes=False,
         if countdown - whole > 0:
             time.sleep(countdown - whole)
 
-    print(f"开始回放 {total} 个音符（共 {len(notes)} 个，倍速 x{tempo}）...")
+    print(f"开始回放 {total} 个音符（共 {len(notes)} 个，倍速 x{tempo}，注入方式 {method}）...")
     for i, n in enumerate(notes):
         if limit is not None and i >= limit:
             break
@@ -137,7 +163,28 @@ def play(notes, tempo=1.0, hold=0.06, countdown=3.0, hold_notes=False,
             print(f"[{i:>5}] {n['register_label']}{n['note']}({n['degree_name']}) "
                   f"-> {n['key']}  t={n['start']:.2f}s  d={n['duration']:.2f}s")
         else:
-            _send_key(n["key"], True)
+            _send_key(n["key"], True, method, extra_info)
             time.sleep(hold_durs[i])
-            _send_key(n["key"], False)
+            _send_key(n["key"], False, method, extra_info)
     print("回放结束。")
+
+
+def probe(key="A", repeat=3, interval=0.6, hold=0.08, countdown=3.0,
+          method="scan", extra_info=0):
+    """测试模式：倒计时后连续按某个键，验证注入是否被目标窗口识别。"""
+    _ensure_windows()
+    _hint_admin()
+    key = key.upper()
+    print(f"将在 {countdown} 秒后连续按 {repeat} 次 '{key}'（注入方式 {method}）。")
+    print("请先把焦点切到「记事本」或游戏窗口，观察是否有字符/反应。")
+    whole = int(countdown)
+    for s in range(whole, 0, -1):
+        print(f"  {s} ...", flush=True)
+        time.sleep(1)
+    if countdown - whole > 0:
+        time.sleep(countdown - whole)
+    for i in range(repeat):
+        print(f"  第 {i + 1} 次按下 {key}", flush=True)
+        tap(key, hold, method, extra_info)
+        time.sleep(interval)
+    print("测试结束。若记事本无输出：换 --method vk，或右键以管理员运行终端。")
