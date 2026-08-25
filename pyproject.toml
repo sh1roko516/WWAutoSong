@@ -1,0 +1,17 @@
+[project]
+name = "melody-ai"
+version = "0.1.0"
+description = "AI 提取歌曲旋律（低/中/高音域，各 7 个音）并映射到键盘按键自动弹奏"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "numpy>=2.0",
+]
+
+[tool.uv]
+package = false
+
+# 使用清华 PyPI 镜像（本机已配置，海外源在当前环境不可达）
+[[tool.uv.index]]
+url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+default = true

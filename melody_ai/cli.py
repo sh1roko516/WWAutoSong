@@ -1,0 +1,59 @@
+"""命令行入口。"""
+
+from __future__ import annotations
+
+import argparse
+import json
+
+from . import extract, play
+
+
+def extract_main(argv=None):
+    p = argparse.ArgumentParser(
+        prog="extract-melody",
+        description="AI 提取歌曲旋律：低/中/高三个音域各 7 个音，保存为 JSON。",
+    )
+    p.add_argument("audio", help="输入音频文件（flac/mp3/wav 等 ffmpeg 支持的格式）")
+    p.add_argument("-o", "--output", default="melody.json", help="输出 JSON 路径")
+    p.add_argument("--sr", type=int, default=22050, help="分析采样率（默认 22050）")
+    p.add_argument("--fmin", type=float, default=260.0, help="最低频率 Hz（默认 260，过低会混入低音伴奏）")
+    p.add_argument("--fmax", type=float, default=1000.0, help="最高频率 Hz（默认 1000）")
+    p.add_argument("--min-dur", type=float, default=0.06, help="最短音符时长秒（默认 0.06）")
+    p.add_argument("--conf", type=float, default=0.6, help="基频置信度阈值 0~1（默认 0.6）")
+    args = p.parse_args(argv)
+
+    song = extract.extract_melody(
+        args.audio, sr=args.sr, fmin=args.fmin, fmax=args.fmax,
+        min_duration=args.min_dur, conf_thresh=args.conf,
+    )
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(song, f, ensure_ascii=False, indent=2)
+
+    meta = song["meta"]
+    counts = meta["note_counts"]
+    print(f"提取完成 -> {args.output}")
+    print(f"  音符总数: {meta['total_notes']}  时长: {meta['duration_seconds']}s")
+    print(f"  低音: {counts['low']}  中音: {counts['mid']}  高音: {counts['high']}")
+
+
+def play_main(argv=None):
+    p = argparse.ArgumentParser(
+        prog="play-melody",
+        description="读取旋律 JSON，映射到键盘按键并自动输入。",
+    )
+    p.add_argument("melody", help="旋律 JSON 文件")
+    p.add_argument("--countdown", type=float, default=3.0, help="开始前倒计时秒（默认 3）")
+    p.add_argument("--tempo", type=float, default=1.0, help="回放倍速（默认 1.0）")
+    p.add_argument("--hold", type=float, default=0.06, help="按键时长秒（默认 0.06）")
+    p.add_argument("--hold-notes", action="store_true", help="长音：按满音符时长")
+    p.add_argument("--limit", type=int, default=None, help="只回放前 N 个音符")
+    p.add_argument("--dry-run", action="store_true", help="只打印，不真正按键")
+    args = p.parse_args(argv)
+
+    song = play.load_song(args.melody)
+    print(f"已加载 {args.melody}: {song['meta']['total_notes']} 个音符")
+    play.play(
+        song["notes"], tempo=args.tempo, hold=args.hold,
+        countdown=args.countdown, hold_notes=args.hold_notes,
+        dry_run=args.dry_run, limit=args.limit,
+    )
