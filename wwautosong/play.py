@@ -295,10 +295,10 @@ def play(notes, tempo=1.0, hold=0.08, countdown=3.0, hold_notes=False,
     print(f"开始回放：{len(notes)} 个旋律音 + {len(chords)} 个和弦 "
           f"（{len(events)} 个按键事件，倍速 x{tempo}，注入方式 {method}）...")
 
+    start_offset = max(0.0, start_offset or 0.0)
     total = max((t for t, _, _ in events), default=0.0)
     _CTRL["total"] = total
-    _CTRL["pos"] = 0.0
-    start_offset = max(0.0, start_offset or 0.0)
+    _CTRL["pos"] = start_offset
 
     t0 = time.time() - start_offset
     paused_at = None

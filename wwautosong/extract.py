@@ -436,11 +436,11 @@ def _merge_same_pitch(notes, gap):
     return out
 
 
-def _map_pitch(pitch, median_octave):
-    """把（已移调）音高映射到 21 键：按 C 大调音级 + 相对八度折叠。
+def _map_pitch(pitch, median_octave=3):
+    """把（已移调）音高映射到 21 键：按 C 大调音级 + 绝对八度折叠到 C2~B4。
 
-    median_octave 所在八度视为「中音」，低一/二八度->低音，高一/二八度->高音，
-    从而让音符按实际分布均匀铺满 21 键，而不是全部挤在两端。
+    C2~B2 -> 低音，C3~B3 -> 中音，C4~B4 -> 高音（对齐游戏古琴音域）；
+    超出该范围的音折叠八度。
     """
     from .notes import (
         DEGREE_NAMES, DEGREE_OFFSETS, NOTE_NAMES,
@@ -453,17 +453,20 @@ def _map_pitch(pitch, median_octave):
         d = min(abs(pc - off), 12.0 - abs(pc - off))
         if d < best_d:
             best_d, best_deg = d, deg
-    octave = int(round((pitch - DEGREE_OFFSETS[best_deg]) / 12.0))
-    rel = max(-1, min(1, octave - median_octave))
+    octave_idx = int(round((pitch - DEGREE_OFFSETS[best_deg]) / 12.0))  # = midi // 12
+    # 中音基准为 C3（midi//12 = 4），折叠到低/中/高三个八度
+    rel = max(-1, min(1, octave_idx - 4))
     register = REGISTERS[rel + 1]
-    midi = octave * 12 + DEGREE_OFFSETS[best_deg]
+    folded_idx = 4 + rel
+    midi = folded_idx * 12 + DEGREE_OFFSETS[best_deg]
+    sci_octave = folded_idx - 1
     return {
         "register": register,
         "register_label": REGISTER_LABELS[register],
         "degree": best_deg + 1,
         "degree_name": DEGREE_NAMES[best_deg],
         "midi": midi,
-        "note": NOTE_NAMES[best_deg] + str(octave),
+        "note": NOTE_NAMES[best_deg] + str(sci_octave),
         "freq": round(440.0 * (2.0 ** ((midi - 69) / 12.0)), 3),
         "key": REGISTER_KEYS[register][best_deg],
     }
@@ -490,14 +493,10 @@ def _extract_basicpitch(audio_path, transpose="auto", adaptive=True, merge_gap=0
 
     _, _, note_events = predict(audio_path)
 
-    pitches = [float(pitch) + shift for _, _, pitch, _, _ in note_events]
-    median_octave = int(np.median(pitches)) // 12 if pitches else 4
-    if adaptive:
-        print(f"[音域] 自适应八度，中位八度基准 = {median_octave}", flush=True)
-
     notes = []
-    for (start, end, pitch, amp, bends), p in zip(note_events, pitches):
-        info = _map_pitch(p, median_octave) if adaptive else snap_midi(p)
+    for start, end, pitch, amp, bends in note_events:
+        p = float(pitch) + shift
+        info = _map_pitch(p) if adaptive else snap_midi(p)
         info["start"] = round(start, 4)
         info["duration"] = round(end - start, 4)
         notes.append(info)

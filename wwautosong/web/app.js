@@ -711,15 +711,27 @@ $("btn-play-refresh").addEventListener("click", refreshPlaySongList);
 let seekOffset = 0;
 let injectTotal = 0;
 let injectPlaying = false;
+let injectDragging = false;
 function fmtTime(s) {
   s = Math.max(0, Math.floor(s || 0));
   return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 }
 function updateInjectUI(pos, total) {
-  $("inject-time").textContent = fmtTime(pos) + " / " + fmtTime(total);
-  if (total > 0) $("inject-progress").value = Math.round(pos / total * 1000);
+  injectTotal = total;
+  if (injectDragging) return;   // 拖动中不覆盖进度条位置
+  const display = injectPlaying ? pos : seekOffset;
+  $("inject-time").textContent = fmtTime(display) + " / " + fmtTime(total);
+  if (total > 0) $("inject-progress").value = Math.round(display / total * 1000);
 }
+$("inject-progress").addEventListener("input", () => {
+  injectDragging = true;
+  if (injectTotal > 0) {
+    const t = ($("inject-progress").value / 1000) * injectTotal;
+    $("inject-time").textContent = fmtTime(t) + " / " + fmtTime(injectTotal);
+  }
+});
 $("inject-progress").addEventListener("change", () => {
+  injectDragging = false;
   if (injectTotal <= 0) return;
   const off = ($("inject-progress").value / 1000) * injectTotal;
   if (injectPlaying) {
@@ -727,6 +739,7 @@ $("inject-progress").addEventListener("change", () => {
     api("/api/play/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ start_offset: off }) });
   } else {
     seekOffset = off;
+    updateInjectUI(off, injectTotal);
   }
 });
 

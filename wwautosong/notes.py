@@ -23,7 +23,7 @@ REGISTER_KEYS = {
     "mid": list("ASDFGHJ"),
     "low": list("ZXCVBNM"),
 }
-REGISTER_TONIC = {"low": 48, "mid": 60, "high": 72}   # C3 / C4 / C5
+REGISTER_TONIC = {"low": 36, "mid": 48, "high": 60}   # C2 / C3 / C4（对齐游戏古琴音域）
 
 A4_MIDI = 69
 A4_FREQ = 440.0
