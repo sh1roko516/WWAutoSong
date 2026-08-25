@@ -27,6 +27,9 @@ const editor = {
   playing: false,
 };
 
+// 录制状态（编辑页按键录入）
+const recorder = { state: "idle", startTime: 0, startOffset: 0, countdownTimer: null };
+
 const $ = (id) => document.getElementById(id);
 const canvas = $("timeline");
 const ctx = canvas.getContext("2d");
@@ -60,6 +63,7 @@ document.querySelectorAll(".tabs button").forEach(btn => {
     $("tab-" + currentTab).classList.add("active");
     if (currentTab === "edit") { setupEditor(); resizeCanvas(); render(); refreshSongList(); }
     if (currentTab === "play") { refreshStatus(); refreshPlaySongList(); syncPlayTotal(); }
+    if (currentTab !== "edit" && recorder.state === "recording") stopRecording();
   });
 });
 
@@ -685,6 +689,95 @@ function isTyping() {
   const el = document.activeElement;
   return el && /INPUT|SELECT|TEXTAREA/.test(el.tagName);
 }
+
+// --------------------------------------------------------------------------- #
+// 编辑页：按键试听 + 录制
+// --------------------------------------------------------------------------- #
+// 直接按 21 键试听音色（录制中则同时把音符实时写入编辑器）
+document.addEventListener("keydown", (e) => {
+  if (currentTab !== "edit" || isTyping() || e.repeat) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const key = e.key.toUpperCase();
+  if (!TRACKS.includes(key)) return;
+  e.preventDefault();
+  playNotePreview(key);
+  if (recorder.state === "recording") {
+    const t = snap(Math.max(0, editor.playhead));
+    notes.push(makeNote(key, t));
+    sortNotes();
+    markAudioDirty();
+    render();
+  }
+});
+
+function startRecordCountdown() {
+  if (recorder.state !== "idle") return;
+  recorder.state = "countdown";
+  let count = 3;
+  const btn = $("btn-record");
+  btn.textContent = String(count);
+  btn.classList.add("counting");
+  setStatus("倒计时 " + count + " 秒…", "");
+  recorder.countdownTimer = setInterval(() => {
+    count -= 1;
+    if (count > 0) {
+      btn.textContent = String(count);
+      setStatus("倒计时 " + count + " 秒…", "");
+    } else {
+      clearInterval(recorder.countdownTimer);
+      recorder.countdownTimer = null;
+      beginRecording();
+    }
+  }, 1000);
+}
+
+function cancelCountdown() {
+  if (recorder.countdownTimer) { clearInterval(recorder.countdownTimer); recorder.countdownTimer = null; }
+  recorder.state = "idle";
+  const btn = $("btn-record");
+  btn.textContent = "⏺ 录制";
+  btn.classList.remove("counting");
+  setStatus("已取消录制", "");
+}
+
+function beginRecording() {
+  recorder.state = "recording";
+  const btn = $("btn-record");
+  btn.textContent = "⏹ 停止录制";
+  btn.classList.remove("counting");
+  btn.classList.add("recording");
+  if (editor.playing) { audioEl.pause(); editor.playing = false; $("btn-play").textContent = "▶ 播放"; }
+  recorder.startTime = performance.now();
+  recorder.startOffset = editor.playhead;
+  markAudioDirty();
+  setStatus("录制中：按 21 键实时录入音符", "ok");
+  requestAnimationFrame(recordTick);
+}
+
+function recordTick() {
+  if (recorder.state !== "recording") return;
+  editor.playhead = recorder.startOffset + (performance.now() - recorder.startTime) / 1000;
+  const x = (editor.playhead - editor.offset) * editor.pps;
+  if (x > editor.cw * 0.85) editor.offset = editor.playhead - editor.cw * 0.85 / editor.pps;
+  if (x < 0) editor.offset = Math.max(0, editor.playhead);
+  render();
+  requestAnimationFrame(recordTick);
+}
+
+function stopRecording() {
+  recorder.state = "idle";
+  const btn = $("btn-record");
+  btn.textContent = "⏺ 录制";
+  btn.classList.remove("recording");
+  setStatus("录制结束（共 " + notes.length + " 音符）", "ok");
+  render();
+}
+
+$("btn-record").addEventListener("click", () => {
+  if (recorder.state === "idle") startRecordCountdown();
+  else if (recorder.state === "recording") stopRecording();
+  else if (recorder.state === "countdown") cancelCountdown();
+});
 
 // --------------------------------------------------------------------------- #
 // 分页 3：回放（键盘注入）+ 快捷键

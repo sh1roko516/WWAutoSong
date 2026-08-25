@@ -126,6 +126,8 @@ button:hover { border-color: var(--accent); }
 button.primary { background: var(--accent2); border-color: var(--accent2); color: #fff; }
 button.primary:disabled { opacity: .5; cursor: not-allowed; }
 button.big { padding: 10px 20px; font-size: 15px; }
+#btn-record.recording { background: #e05555; border-color: #e05555; color: #fff; }
+#btn-record.counting { background: #b3452f; border-color: #b3452f; color: #fff; font-weight: 700; }
 
 .status-text { margin-top: 10px; color: var(--muted); min-height: 18px; }
 .status-text.error { color: var(--danger); }
