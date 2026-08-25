@@ -224,7 +224,7 @@ def play_preview():
     return FileResponse(str(out), media_type="audio/wav", filename="preview.wav")
 
 
-def _play_worker():
+def _play_worker(start_offset=0.0):
     cfg = STATE["config"]
     song = STATE["play_song"] or STATE["song"] or {}
     try:
@@ -233,9 +233,11 @@ def _play_worker():
             tempo=float(cfg.get("tempo", 1.0)),
             hold=float(cfg.get("hold", 0.08)),
             countdown=float(cfg.get("countdown", 0.0)),
-            method=cfg.get("method", "scan"),
+            method=cfg.get("method", "postmessage"),
             window_title=cfg.get("window_title", ""),
             window_process=cfg.get("window_process", ""),
+            window_class=cfg.get("window_class", "UnrealWindow"),
+            start_offset=start_offset,
         )
     except Exception as e:
         print("回放异常：", e)
@@ -244,13 +246,15 @@ def _play_worker():
 
 
 @app.post("/api/play/start")
-def play_start():
-    if not STATE["song"]:
-        return JSONResponse({"error": "无歌曲"}, status_code=400)
-    play.ctrl_stop()          # 停止当前
+def play_start(body: dict | None = None):
+    song = STATE["play_song"] or STATE["song"]
+    if not song:
+        return JSONResponse({"error": "无曲谱，请先在播放页打开曲谱"}, status_code=400)
+    offset = float((body or {}).get("start_offset", 0.0))
+    play.ctrl_stop()
     time.sleep(0.05)
     STATE["playing"] = True
-    t = threading.Thread(target=_play_worker, daemon=True)
+    t = threading.Thread(target=_play_worker, kwargs={"start_offset": offset}, daemon=True)
     t.start()
     return {"ok": True}
 
@@ -274,18 +278,21 @@ def play_restart():
     time.sleep(0.05)
     play.ctrl_reset()
     STATE["playing"] = True
-    t = threading.Thread(target=_play_worker, daemon=True)
+    t = threading.Thread(target=_play_worker, kwargs={"start_offset": 0.0}, daemon=True)
     t.start()
     return {"ok": True}
 
 
 @app.get("/api/status")
 def status():
-    song = STATE["song"]
+    song = STATE["play_song"] or STATE["song"]
+    pos, total = play.ctrl_pos()
     return {
         "playing": STATE["playing"],
         "song_loaded": song is not None,
         "note_count": len(song.get("notes", [])) if song else 0,
+        "pos": pos,
+        "total": total,
     }
 
 

@@ -75,6 +75,7 @@ function saveConfigFromForm() {
   config.hold = parseFloat($("q-hold").value) || 0.08;
   config.countdown = parseFloat($("q-countdown").value) || 0;
   config.method = $("q-method").value;
+  config.window_class = $("q-window-class").value;
   config.window_title = $("q-window-title").value;
   config.window_process = $("q-window-process").value;
   postConfig();
@@ -95,6 +96,7 @@ function applyConfigToForm() {
   $("q-hold").value = config.hold ?? 0.08;
   $("q-countdown").value = config.countdown ?? 3;
   $("q-method").value = config.method || "postmessage";
+  $("q-window-class").value = config.window_class || "";
   $("q-window-title").value = config.window_title || "";
   $("q-window-process").value = config.window_process || "";
   applyHotkeys();
@@ -525,6 +527,7 @@ $("btn-new").addEventListener("click", () => {
   setStatus("已新建空白曲谱（双击轨道加音）", "ok");
 });
 $("btn-play").addEventListener("click", () => playPauseEditor());
+$("btn-refresh").addEventListener("click", refreshSongList);
 $("btn-open").addEventListener("click", openSelectedSong);
 $("btn-upload").addEventListener("click", () => $("json-input").click());
 $("json-input").addEventListener("change", async () => {
@@ -698,68 +701,59 @@ $("btn-play-open").addEventListener("click", async () => {
   if (!name) { refreshPlaySongList(); return; }
   try {
     await api("/api/play/song/open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) });
-    mediaDirty = true;
-    mediaStop();
+    seekOffset = 0;
     refreshStatus();
   } catch (e) { alert("打开失败：" + e.message); }
 });
+$("btn-play-refresh").addEventListener("click", refreshPlaySongList);
 
-// 媒体播放器（可拖动进度条）
-let mediaAudio = new Audio();
-let mediaDirty = true;
+// 注入进度（进度条可拖动跳转，控制键盘注入的演奏进度）
+let seekOffset = 0;
+let injectTotal = 0;
+let injectPlaying = false;
 function fmtTime(s) {
   s = Math.max(0, Math.floor(s || 0));
   return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 }
-async function ensureMediaAudio() {
-  if (!mediaDirty) return;
-  mediaAudio.src = "/api/play/preview?t=" + Date.now();
-  mediaDirty = false;
+function updateInjectUI(pos, total) {
+  $("inject-time").textContent = fmtTime(pos) + " / " + fmtTime(total);
+  if (total > 0) $("inject-progress").value = Math.round(pos / total * 1000);
 }
-function updateMediaUI() {
-  const dur = mediaAudio.duration || 0;
-  const cur = mediaAudio.currentTime || 0;
-  $("media-time").textContent = fmtTime(cur) + " / " + fmtTime(dur);
-  if (dur > 0) $("media-progress").value = Math.round(cur / dur * 1000);
-}
-$("btn-media-play").addEventListener("click", async () => {
-  if (!mediaAudio.paused) {
-    mediaAudio.pause();
-    $("btn-media-play").textContent = "▶ 播放";
-    return;
+$("inject-progress").addEventListener("change", () => {
+  if (injectTotal <= 0) return;
+  const off = ($("inject-progress").value / 1000) * injectTotal;
+  if (injectPlaying) {
+    // 播放中：重启注入到该位置
+    api("/api/play/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ start_offset: off }) });
+  } else {
+    seekOffset = off;
   }
-  if (mediaDirty) await ensureMediaAudio();
-  if (mediaAudio.readyState < 1) await new Promise(r => mediaAudio.addEventListener("loadedmetadata", r, { once: true }));
-  await mediaAudio.play();
-  $("btn-media-play").textContent = "⏸ 暂停";
 });
-function mediaStop() {
-  mediaAudio.pause();
-  mediaAudio.currentTime = 0;
-  $("btn-media-play").textContent = "▶ 播放";
-  updateMediaUI();
-}
-$("btn-media-stop").addEventListener("click", mediaStop);
-$("media-progress").addEventListener("input", () => {
-  const dur = mediaAudio.duration || 0;
-  if (dur > 0) mediaAudio.currentTime = ($("media-progress").value / 1000) * dur;
-});
-mediaAudio.addEventListener("timeupdate", updateMediaUI);
-mediaAudio.addEventListener("ended", () => { $("btn-media-play").textContent = "▶ 播放"; updateMediaUI(); });
-mediaAudio.addEventListener("loadedmetadata", updateMediaUI);
 
-$("btn-start").addEventListener("click", () => { saveConfigFromForm(); api("/api/play/start", { method: "POST" }).catch(e => alert(e.message)); });
+$("btn-start").addEventListener("click", () => {
+  saveConfigFromForm();
+  const off = seekOffset;
+  seekOffset = 0;
+  api("/api/play/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ start_offset: off }) }).catch(e => alert(e.message));
+});
 $("btn-pause").addEventListener("click", () => api("/api/play/pause", { method: "POST" }).catch(() => {}));
-$("btn-restart").addEventListener("click", () => { saveConfigFromForm(); api("/api/play/restart", { method: "POST" }).catch(e => alert(e.message)); });
+$("btn-restart").addEventListener("click", () => {
+  saveConfigFromForm();
+  seekOffset = 0;
+  api("/api/play/restart", { method: "POST" }).catch(e => alert(e.message));
+});
 $("btn-stop").addEventListener("click", () => api("/api/play/stop", { method: "POST" }).catch(() => {}));
 
 async function refreshStatus() {
   try {
     const s = await api("/api/status");
+    injectTotal = s.total || 0;
+    injectPlaying = s.playing;
     $("status-dot").className = "status-dot " + (s.playing ? "busy" : (s.song_loaded ? "ok" : ""));
+    updateInjectUI(s.pos || 0, s.total || 0);
   } catch (e) {}
 }
-setInterval(refreshStatus, 2000);
+setInterval(refreshStatus, 500);
 
 function applyHotkeys() {
   const hk = config.hotkeys || {};

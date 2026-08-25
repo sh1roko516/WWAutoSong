@@ -85,6 +85,7 @@
         <button id="btn-new">新建</button>
         <button id="btn-play" class="primary">▶ 播放</button>
         <select id="song-select" title="选择已有旋律"></select>
+        <button id="btn-refresh" title="刷新列表">🔄</button>
         <button id="btn-open">打开</button>
         <button id="btn-upload">上传旋律</button>
         <button id="btn-save">保存</button>
@@ -138,24 +139,21 @@
             <select id="play-song-select"></select>
           </label>
           <label class="checkbox">
+            <button id="btn-play-refresh">🔄 刷新</button>
             <button id="btn-play-open">打开</button>
           </label>
         </div>
 
-        <h3>播放控制器</h3>
-        <div class="player">
-          <button id="btn-media-play" class="primary big">▶ 播放</button>
-          <button id="btn-media-stop" class="big">⏹ 停止</button>
-          <span id="media-time" class="hint">0:00 / 0:00</span>
-          <input type="range" id="media-progress" min="0" max="1000" value="0">
-        </div>
-
-        <h3>键盘注入</h3>
+        <h3>演奏控制器（键盘注入）</h3>
         <div class="play-buttons">
-          <button id="btn-start" class="primary">▶ 开始</button>
-          <button id="btn-pause">⏸ 暂停</button>
-          <button id="btn-restart">⏮ 重来</button>
-          <button id="btn-stop">⏹ 停止</button>
+          <button id="btn-start" class="primary big">▶ 开始</button>
+          <button id="btn-pause" class="big">⏸ 暂停</button>
+          <button id="btn-restart" class="big">⏮ 重来</button>
+          <button id="btn-stop" class="big">⏹ 停止</button>
+        </div>
+        <div class="player">
+          <span id="inject-time" class="hint">0:00 / 0:00</span>
+          <input type="range" id="inject-progress" min="0" max="1000" value="0">
         </div>
 
         <h3>回放参数</h3>
@@ -171,8 +169,9 @@
               <option value="vk">vk</option>
             </select>
           </label>
-          <label>目标窗口标题 <input type="text" id="q-window-title" placeholder="留空用进程名"></label>
-          <label>目标进程名 <input type="text" id="q-window-process"></label>
+          <label>窗口类名 <input type="text" id="q-window-class" placeholder="UnrealWindow"></label>
+          <label>窗口标题 <input type="text" id="q-window-title" placeholder="留空用类名"></label>
+          <label>进程名 <input type="text" id="q-window-process"></label>
         </div>
 
         <h3>快捷键绑定（点击后按下按键）</h3>
@@ -181,7 +180,7 @@
           <label>暂停 <input type="text" id="hk-pause" readonly></label>
           <label>重来 <input type="text" id="hk-restart" readonly></label>
         </div>
-        <p class="hint">快捷键在本页面（浏览器聚焦时）生效；键盘注入会先倒计时，期间切到游戏窗口即可。</p>
+        <p class="hint">快捷键在本页面（浏览器聚焦时）生效。</p>
       </div>
     </section>
   </main>

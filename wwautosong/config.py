@@ -22,7 +22,8 @@ DEFAULTS = {
     "hold": 0.08,
     "tempo": 1.0,
     "method": "postmessage",       # postmessage / scan / scan_vk / vk
-    "window_title": "",            # PostMessage 目标窗口标题（留空用进程名）
+    "window_title": "",            # PostMessage 目标窗口标题（留空用类名）
+    "window_class": "UnrealWindow",  # PostMessage 目标窗口类名（Unreal 引擎游戏）
     "window_process": "Client-Win64-Shipping.exe",  # PostMessage 目标进程名
     "countdown": 3.0,
     # —— 快捷键 ——

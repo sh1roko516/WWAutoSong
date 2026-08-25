@@ -108,9 +108,13 @@ def _process_name(pid: int) -> str:
         kernel32.CloseHandle(h)
 
 
-def find_hwnd(title: str = "", process: str = ""):
-    """按窗口标题或进程名查找目标窗口句柄（用于后台 PostMessage 输入）。"""
+def find_hwnd(title: str = "", process: str = "", cls: str = ""):
+    """按窗口类名 / 标题 / 进程名查找目标窗口句柄（用于后台 PostMessage 输入）。"""
     user32 = ctypes.windll.user32
+    if cls:
+        hwnd = user32.FindWindowW(cls, None)
+        if hwnd:
+            return hwnd
     if title:
         hwnd = user32.FindWindowW(None, title)
         if hwnd:
@@ -134,10 +138,10 @@ def find_hwnd(title: str = "", process: str = ""):
     return None
 
 
-def set_target_window(title: str = "", process: str = ""):
+def set_target_window(title: str = "", process: str = "", cls: str = ""):
     """设置 PostMessage 输入的目标窗口，返回是否成功。"""
     global _HWND
-    _HWND = find_hwnd(title, process)
+    _HWND = find_hwnd(title, process, cls)
     return _HWND is not None
 
 
@@ -185,13 +189,14 @@ def load_song(path: str) -> dict:
         return json.load(f)
 
 
-# 回放控制状态（供 GUI 线程暂停/停止/重来）
-_CTRL = {"pause": False, "stop": False}
+# 回放控制状态（供 GUI 线程暂停/停止/重来/跳转）
+_CTRL = {"pause": False, "stop": False, "pos": 0.0, "total": 0.0, "seek": None}
 
 
 def ctrl_reset():
     _CTRL["pause"] = False
     _CTRL["stop"] = False
+    _CTRL["pos"] = 0.0
 
 
 def ctrl_pause():
@@ -211,22 +216,35 @@ def ctrl_stop():
     _CTRL["stop"] = True
 
 
+def ctrl_seek(offset: float):
+    _CTRL["seek"] = offset
+
+
+def ctrl_pos():
+    return _CTRL["pos"], _CTRL["total"]
+
+
 def is_playing():
     return not _CTRL["stop"]
 
 
 def play(notes, tempo=1.0, hold=0.08, countdown=3.0, hold_notes=False,
          dry_run=False, limit=None, method="scan", extra_info=0, chords=None,
-         window_title="", window_process=""):
-    """按时间轴回放旋律 + 和弦伴奏（和弦多键同时按下）。"""
+         window_title="", window_process="", window_class="UnrealWindow",
+         start_offset=0.0):
+    """按时间轴回放旋律 + 和弦伴奏（和弦多键同时按下）。
+
+    window_class/window_title/window_process：PostMessage 目标窗口定位。
+    start_offset：从第几秒开始注入（进度条跳转）。
+    """
     if not dry_run:
         _ensure_windows()
         _hint_admin()
     if method == "postmessage" and not dry_run:
-        ok = set_target_window(window_title, window_process)
+        ok = set_target_window(window_title, window_process, window_class)
         if not ok:
-            print(f"[PostMessage] 未找到目标窗口（标题='{window_title}' 进程='{window_process}'），"
-                  f"回退为前台输入", flush=True)
+            print(f"[PostMessage] 未找到目标窗口（类='{window_class}' 标题='{window_title}' "
+                  f"进程='{window_process}'），回退为前台输入", flush=True)
             method = "scan"
     ctrl_reset()
 
@@ -277,12 +295,19 @@ def play(notes, tempo=1.0, hold=0.08, countdown=3.0, hold_notes=False,
     print(f"开始回放：{len(notes)} 个旋律音 + {len(chords)} 个和弦 "
           f"（{len(events)} 个按键事件，倍速 x{tempo}，注入方式 {method}）...")
 
-    t0 = time.time()
+    total = max((t for t, _, _ in events), default=0.0)
+    _CTRL["total"] = total
+    _CTRL["pos"] = 0.0
+    start_offset = max(0.0, start_offset or 0.0)
+
+    t0 = time.time() - start_offset
     paused_at = None
     pause_total = 0.0
     for t, key, down in events:
         if _CTRL["stop"]:
             break
+        if t < start_offset:
+            continue
         while _CTRL["pause"]:
             if paused_at is None:
                 paused_at = time.time()
@@ -295,10 +320,12 @@ def play(notes, tempo=1.0, hold=0.08, countdown=3.0, hold_notes=False,
         delay = (t0 + t + pause_total) - time.time()
         if delay > 0:
             time.sleep(delay)
+        _CTRL["pos"] = t
         if dry_run:
             print(f"[{'DOWN' if down else 'UP  '}] {key}  t={t:.2f}s")
         else:
             _send_key(key, down, method, extra_info)
+    _CTRL["pos"] = total if not _CTRL["stop"] else _CTRL["pos"]
     print("回放已停止。" if _CTRL["stop"] else "回放结束。")
 
 
