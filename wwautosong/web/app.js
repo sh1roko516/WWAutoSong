@@ -1,8 +1,8 @@
 /* WWAutoSong 前端逻辑 */
 "use strict";
 
-// 21 键，从上到下：高音 QWERTYU / 中音 ASDFGHJ / 低音 ZXCVBNM
-const TRACKS = [..."QWERTYU", ..."ASDFGHJ", ..."ZXCVBNM"];
+// 21 键，从上到下（高音在上）：高音 UYTREWQ / 中音 JHGFDSA / 低音 MNBVCXZ
+const TRACKS = [..."UYTREWQ", ..."JHGFDSA", ..."MNBVCXZ"];
 const TRACK_H = 26;
 const RULER_H = 24;
 const SNAP = 0.05;
@@ -56,7 +56,7 @@ document.querySelectorAll(".tabs button").forEach(btn => {
     currentTab = btn.dataset.tab;
     $("tab-" + currentTab).classList.add("active");
     if (currentTab === "edit") { setupEditor(); resizeCanvas(); render(); refreshSongList(); }
-    if (currentTab === "play") { refreshStatus(); refreshPlaySongList(); }
+    if (currentTab === "play") { refreshStatus(); refreshPlaySongList(); syncPlayTotal(); }
   });
 });
 
@@ -702,6 +702,8 @@ $("btn-play-open").addEventListener("click", async () => {
   try {
     await api("/api/play/song/open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) });
     seekOffset = 0;
+    injectPos = 0;
+    await syncPlayTotal();
     refreshStatus();
   } catch (e) { alert("打开失败：" + e.message); }
 });
@@ -709,37 +711,52 @@ $("btn-play-refresh").addEventListener("click", refreshPlaySongList);
 
 // 注入进度（进度条可拖动跳转，控制键盘注入的演奏进度）
 let seekOffset = 0;
-let injectTotal = 0;
+let injectPos = 0;
+let songTotal = 0;
 let injectPlaying = false;
 let injectDragging = false;
 function fmtTime(s) {
   s = Math.max(0, Math.floor(s || 0));
   return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 }
-function updateInjectUI(pos, total) {
-  injectTotal = total;
+function computeTotal(song) {
+  const tempo = parseFloat($("q-tempo").value) || 1.0;
+  let t = 0;
+  for (const n of (song && song.notes ? song.notes : [])) {
+    t = Math.max(t, (n.start + (n.duration || 0.2)) / tempo);
+  }
+  return t;
+}
+async function syncPlayTotal() {
+  try {
+    const s = await api("/api/play/song");
+    songTotal = computeTotal(s);
+    updateInjectUI();
+  } catch (e) { songTotal = 0; }
+}
+function updateInjectUI() {
   if (injectDragging) return;   // 拖动中不覆盖进度条位置
-  const display = injectPlaying ? pos : seekOffset;
-  $("inject-time").textContent = fmtTime(display) + " / " + fmtTime(total);
-  if (total > 0) $("inject-progress").value = Math.round(display / total * 1000);
+  const display = injectPlaying ? injectPos : seekOffset;
+  $("inject-time").textContent = fmtTime(display) + " / " + fmtTime(songTotal);
+  if (songTotal > 0) $("inject-progress").value = Math.round(display / songTotal * 1000);
 }
 $("inject-progress").addEventListener("input", () => {
   injectDragging = true;
-  if (injectTotal > 0) {
-    const t = ($("inject-progress").value / 1000) * injectTotal;
-    $("inject-time").textContent = fmtTime(t) + " / " + fmtTime(injectTotal);
+  if (songTotal > 0) {
+    const t = ($("inject-progress").value / 1000) * songTotal;
+    $("inject-time").textContent = fmtTime(t) + " / " + fmtTime(songTotal);
   }
 });
 $("inject-progress").addEventListener("change", () => {
   injectDragging = false;
-  if (injectTotal <= 0) return;
-  const off = ($("inject-progress").value / 1000) * injectTotal;
+  if (songTotal <= 0) return;
+  const off = ($("inject-progress").value / 1000) * songTotal;
   if (injectPlaying) {
     // 播放中：重启注入到该位置
     api("/api/play/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ start_offset: off }) });
   } else {
     seekOffset = off;
-    updateInjectUI(off, injectTotal);
+    updateInjectUI();
   }
 });
 
@@ -753,6 +770,8 @@ $("btn-pause").addEventListener("click", () => api("/api/play/pause", { method: 
 $("btn-restart").addEventListener("click", () => {
   saveConfigFromForm();
   seekOffset = 0;
+  injectPos = 0;
+  updateInjectUI();
   api("/api/play/restart", { method: "POST" }).catch(e => alert(e.message));
 });
 $("btn-stop").addEventListener("click", () => api("/api/play/stop", { method: "POST" }).catch(() => {}));
@@ -760,10 +779,10 @@ $("btn-stop").addEventListener("click", () => api("/api/play/stop", { method: "P
 async function refreshStatus() {
   try {
     const s = await api("/api/status");
-    injectTotal = s.total || 0;
     injectPlaying = s.playing;
+    if (s.pos != null) injectPos = s.pos;
     $("status-dot").className = "status-dot " + (s.playing ? "busy" : (s.song_loaded ? "ok" : ""));
-    updateInjectUI(s.pos || 0, s.total || 0);
+    updateInjectUI();
   } catch (e) {}
 }
 setInterval(refreshStatus, 500);
