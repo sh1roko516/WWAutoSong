@@ -207,6 +207,14 @@ def play_open_song(body: dict):
 def play_get_song():
     s = STATE["play_song"] or STATE["song"]
     if s is None:
+        # 自动加载 songs 里的第一个曲谱
+        files = sorted(SONGS_DIR.glob("*.json"))
+        if files:
+            with open(files[0], "r", encoding="utf-8") as f:
+                STATE["play_song"] = json.load(f)
+            STATE["play_song_name"] = files[0].name
+            s = STATE["play_song"]
+    if s is None:
         return JSONResponse({"error": "未加载曲谱"}, status_code=404)
     return s
 
@@ -249,7 +257,15 @@ def _play_worker(start_offset=0.0):
 def play_start(body: dict | None = None):
     song = STATE["play_song"] or STATE["song"]
     if not song:
-        return JSONResponse({"error": "无曲谱，请先在播放页打开曲谱"}, status_code=400)
+        # 自动加载 songs 里的第一个曲谱
+        files = sorted(SONGS_DIR.glob("*.json"))
+        if files:
+            with open(files[0], "r", encoding="utf-8") as f:
+                STATE["play_song"] = json.load(f)
+            STATE["play_song_name"] = files[0].name
+            song = STATE["play_song"]
+    if not song:
+        return JSONResponse({"error": "无曲谱，请先在计算页拖入音频生成，或上传曲谱"}, status_code=400)
     offset = float((body or {}).get("start_offset", 0.0))
     play.ctrl_stop()
     time.sleep(0.05)

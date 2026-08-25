@@ -39,7 +39,10 @@ async function api(path, opts = {}) {
   const res = await fetch(path, opts);
   if (!res.ok) {
     let msg = res.statusText;
-    try { msg = (await res.json()).detail || msg; } catch (e) {}
+    try {
+      const j = await res.json();
+      msg = j.detail || j.error || msg;
+    } catch (e) {}
     throw new Error(msg);
   }
   return res.json();
