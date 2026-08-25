@@ -415,10 +415,44 @@ def _estimate_chords(audio_path, hop_time=0.5):
     return out
 
 
-def _extract_basicpitch(audio_path, transpose="auto"):
+def _map_pitch(pitch, median_octave):
+    """把（已移调）音高映射到 21 键：按 C 大调音级 + 相对八度折叠。
+
+    median_octave 所在八度视为「中音」，低一/二八度->低音，高一/二八度->高音，
+    从而让音符按实际分布均匀铺满 21 键，而不是全部挤在两端。
+    """
+    from .notes import (
+        DEGREE_NAMES, DEGREE_OFFSETS, NOTE_NAMES,
+        REGISTER_KEYS, REGISTER_LABELS, REGISTERS,
+    )
+    pitch = float(pitch)
+    pc = pitch % 12.0
+    best_deg, best_d = 0, 99.0
+    for deg, off in enumerate(DEGREE_OFFSETS):
+        d = min(abs(pc - off), 12.0 - abs(pc - off))
+        if d < best_d:
+            best_d, best_deg = d, deg
+    octave = int(round((pitch - DEGREE_OFFSETS[best_deg]) / 12.0))
+    rel = max(-1, min(1, octave - median_octave))
+    register = REGISTERS[rel + 1]
+    midi = octave * 12 + DEGREE_OFFSETS[best_deg]
+    return {
+        "register": register,
+        "register_label": REGISTER_LABELS[register],
+        "degree": best_deg + 1,
+        "degree_name": DEGREE_NAMES[best_deg],
+        "midi": midi,
+        "note": NOTE_NAMES[best_deg] + str(octave),
+        "freq": round(440.0 * (2.0 ** ((midi - 69) / 12.0)), 3),
+        "key": REGISTER_KEYS[register][best_deg],
+    }
+
+
+def _extract_basicpitch(audio_path, transpose="auto", adaptive=True):
     """Basic Pitch 直出：默认参数（与官方 demo 一致），仅做移调 + 映射到 21 键。
 
     transpose: "auto"=自动检测调性并移到 C 大调 / 0 或 None=不移调 / 整数=手动移调半音。
+    adaptive: True=按音域自适应折叠八度（方案 D），False=固定 C3~B5。
     """
     from basic_pitch.inference import predict
     from .chords import PITCHES, detect_tonic
@@ -434,9 +468,14 @@ def _extract_basicpitch(audio_path, transpose="auto"):
 
     _, _, note_events = predict(audio_path)
 
+    pitches = [float(pitch) + shift for _, _, pitch, _, _ in note_events]
+    median_octave = int(np.median(pitches)) // 12 if pitches else 4
+    if adaptive:
+        print(f"[音域] 自适应八度，中位八度基准 = {median_octave}", flush=True)
+
     notes = []
-    for start, end, pitch, amp, bends in note_events:
-        info = snap_midi(float(pitch) + shift)
+    for (start, end, pitch, amp, bends), p in zip(note_events, pitches):
+        info = _map_pitch(p, median_octave) if adaptive else snap_midi(p)
         info["start"] = round(start, 4)
         info["duration"] = round(end - start, 4)
         notes.append(info)
@@ -490,13 +529,13 @@ def extract_melody(audio_path, sr=None, engine="basicpitch", fmin=260.0, fmax=10
                    smooth=5, smooth_frames=5, min_prominence=2.0,
                    model="full", batch_size=None, device="auto", decoder="argmax",
                    separate=True, separate_model="htdemucs", shifts=1, chords=True,
-                   chord_hop=2.0, transpose="auto"):
+                   chord_hop=2.0, transpose="auto", adaptive=True):
     """完整提取流程，返回可直接 JSON 序列化的字典。
 
     engine: basicpitch（默认，Spotify 音频转 MIDI，默认参数直出）/ crepe / autocorr。
     """
     if engine == "basicpitch":
-        notes = _extract_basicpitch(audio_path, transpose=transpose)
+        notes = _extract_basicpitch(audio_path, transpose=transpose, adaptive=adaptive)
         try:
             import librosa
             duration = round(float(librosa.get_duration(filename=audio_path)), 3)

@@ -47,6 +47,8 @@ def extract_main(argv=None):
                    help="关闭自动调性检测/移调（保持原调直接映射到 C 大调）")
     p.add_argument("--transpose", type=int, default=None,
                    help="手动移调半音数（覆盖自动检测；正=升，负=降）")
+    p.add_argument("--no-adaptive-octave", action="store_true",
+                   help="关闭音域自适应八度折叠（固定映射到 C3~B5）")
     args = p.parse_args(argv)
 
     transpose = "auto"
@@ -63,7 +65,7 @@ def extract_main(argv=None):
         conf_thresh=args.conf, min_prominence=args.prominence,
         separate=not args.no_separate, separate_model=args.separate_model,
         shifts=args.shifts, chords=not args.no_chords, chord_hop=args.chord_hop,
-        transpose=transpose,
+        transpose=transpose, adaptive=not args.no_adaptive_octave,
     )
     with open(args.output, "w", encoding="utf-8") as f:
         json.dump(song, f, ensure_ascii=False, indent=2)
