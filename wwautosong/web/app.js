@@ -203,9 +203,13 @@ function setupEditor() {
     TRACKS.forEach((k) => {
       const d = document.createElement("div");
       d.className = "pl";
-      d.textContent = "▶";
       d.title = `试听 ${k}${keyInfo[k] ? " · " + keyInfo[k].note : ""}`;
-      d.addEventListener("click", () => playNotePreview(k));
+      d.addEventListener("click", () => {
+        playNotePreview(k);
+        d.classList.remove("flash");
+        void d.offsetWidth;  // 强制重绘以重触发动画
+        d.classList.add("flash");
+      });
       playLabels.appendChild(d);
     });
   }

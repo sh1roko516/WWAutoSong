@@ -29,7 +29,7 @@ A4_MIDI = 69
 A4_FREQ = 440.0
 
 # 固定音符块长度（秒）：古琴等弹拨类乐器按键时长与音符时长无关，统一用一个固定块。
-NOTE_LEN = 0.3
+NOTE_LEN = 0.2
 
 
 def midi_to_freq(midi: float) -> float:
