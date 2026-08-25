@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WWAutoSong</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">WWAutoSong</div>
+    <nav class="tabs">
+      <button data-tab="compute" class="active">① 计算</button>
+      <button data-tab="edit">② 编辑</button>
+      <button data-tab="play">③ 回放</button>
+    </nav>
+    <div id="status-dot" class="status-dot" title="状态"></div>
+  </header>
+
+  <main>
+    <!-- ============ 分页 1：计算 ============ -->
+    <section id="tab-compute" class="tab active">
+      <div class="panel">
+        <div class="dropzone" id="dropzone">
+          <div class="dz-icon">🎵</div>
+          <div>拖拽音频文件到这里</div>
+          <div class="dz-sub">flac / mp3 / wav / m4a / ogg …</div>
+          <input type="file" id="file-input" accept="audio/*" hidden>
+        </div>
+
+        <div class="params">
+          <h3>计算参数</h3>
+          <div class="grid">
+            <label>引擎
+              <select id="p-engine">
+                <option value="basicpitch">basicpitch（推荐）</option>
+                <option value="crepe">crepe（深度学习）</option>
+                <option value="autocorr">autocorr（经典）</option>
+              </select>
+            </label>
+            <label>移调
+              <select id="p-transpose">
+                <option value="auto">自动检测</option>
+                <option value="0">不调</option>
+                <option value="-11">-11</option><option value="-10">-10</option>
+                <option value="-9">-9</option><option value="-8">-8</option>
+                <option value="-7">-7</option><option value="-6">-6</option>
+                <option value="-5">-5</option><option value="-4">-4</option>
+                <option value="-3">-3</option><option value="-2">-2</option>
+                <option value="-1">-1</option>
+                <option value="1">+1</option><option value="2">+2</option>
+                <option value="3">+3</option><option value="4">+4</option>
+                <option value="5">+5</option><option value="6">+6</option>
+                <option value="7">+7</option><option value="8">+8</option>
+                <option value="9">+9</option><option value="10">+10</option>
+                <option value="11">+11</option>
+              </select>
+            </label>
+            <label>同音合并间隙(s)
+              <input type="number" id="p-merge-gap" step="0.01" min="0" value="0.12">
+            </label>
+            <label>最低频率(Hz)
+              <input type="number" id="p-fmin" step="1" value="260">
+            </label>
+            <label>最高频率(Hz)
+              <input type="number" id="p-fmax" step="1" value="1000">
+            </label>
+            <label>最短音长(s)
+              <input type="number" id="p-min-dur" step="0.01" min="0" value="0.10">
+            </label>
+            <label class="checkbox">音域自适应
+              <input type="checkbox" id="p-adaptive" checked>
+            </label>
+          </div>
+        </div>
+
+        <button id="btn-compute" class="primary" disabled>开始计算</button>
+        <div id="compute-status" class="status-text"></div>
+      </div>
+    </section>
+
+    <!-- ============ 分页 2：编辑 ============ -->
+    <section id="tab-edit" class="tab">
+      <div class="toolbar">
+        <button id="btn-open">打开</button>
+        <button id="btn-save" class="primary">保存</button>
+        <button id="btn-merge">合并同音</button>
+        <button id="btn-del">删除选中</button>
+        <button id="btn-preview-edit">试听</button>
+        <span class="hint">单击选中 · 拖动移动 · 拖动右缘改时长 · 双击空白加音 · Delete 删除</span>
+      </div>
+
+      <div class="meta-panel">
+        <label>标题 <input type="text" id="meta-title"></label>
+        <label>作者 <input type="text" id="meta-artist"></label>
+        <label>BPM <input type="number" id="meta-bpm" step="1" min="1"></label>
+        <label>备注 <input type="text" id="meta-note"></label>
+      </div>
+
+      <div class="editor-wrap">
+        <div class="track-labels" id="track-labels"></div>
+        <canvas id="timeline"></canvas>
+      </div>
+      <div id="editor-status" class="status-text"></div>
+    </section>
+
+    <!-- ============ 分页 3：回放 ============ -->
+    <section id="tab-play" class="tab">
+      <div class="panel">
+        <h3>回放控制</h3>
+        <div class="play-buttons">
+          <button id="btn-start" class="primary big">▶ 开始</button>
+          <button id="btn-pause" class="big">⏸ 暂停</button>
+          <button id="btn-restart" class="big">⏮ 重来</button>
+          <button id="btn-stop" class="big">⏹ 停止</button>
+        </div>
+
+        <h3>回放参数</h3>
+        <div class="grid">
+          <label>倍速 <input type="number" id="q-tempo" step="0.1" min="0.1" value="1.0"></label>
+          <label>按键时长(s) <input type="number" id="q-hold" step="0.01" min="0" value="0.08"></label>
+          <label>倒计时(s) <input type="number" id="q-countdown" step="1" min="0" value="3"></label>
+          <label>注入方式
+            <select id="q-method">
+              <option value="scan">scan</option>
+              <option value="scan_vk">scan_vk</option>
+              <option value="vk">vk</option>
+            </select>
+          </label>
+        </div>
+
+        <h3>快捷键绑定（点击后按下按键）</h3>
+        <div class="grid hotkeys">
+          <label>启动 <input type="text" id="hk-start" readonly></label>
+          <label>暂停 <input type="text" id="hk-pause" readonly></label>
+          <label>重来 <input type="text" id="hk-restart" readonly></label>
+        </div>
+        <p class="hint">快捷键在本页面（浏览器聚焦时）生效；回放会先倒计时，期间切到游戏窗口即可。</p>
+
+        <h3>预览试听</h3>
+        <audio id="preview-audio" controls></audio>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

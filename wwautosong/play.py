@@ -120,12 +120,43 @@ def load_song(path: str) -> dict:
         return json.load(f)
 
 
+# 回放控制状态（供 GUI 线程暂停/停止/重来）
+_CTRL = {"pause": False, "stop": False}
+
+
+def ctrl_reset():
+    _CTRL["pause"] = False
+    _CTRL["stop"] = False
+
+
+def ctrl_pause():
+    _CTRL["pause"] = True
+
+
+def ctrl_resume():
+    _CTRL["pause"] = False
+
+
+def ctrl_toggle_pause():
+    _CTRL["pause"] = not _CTRL["pause"]
+    return _CTRL["pause"]
+
+
+def ctrl_stop():
+    _CTRL["stop"] = True
+
+
+def is_playing():
+    return not _CTRL["stop"]
+
+
 def play(notes, tempo=1.0, hold=0.08, countdown=3.0, hold_notes=False,
          dry_run=False, limit=None, method="scan", extra_info=0, chords=None):
     """按时间轴回放旋律 + 和弦伴奏（和弦多键同时按下）。"""
     if not dry_run:
         _ensure_windows()
         _hint_admin()
+    ctrl_reset()
 
     notes = notes[:limit] if limit is not None else notes
     chords = chords or []
@@ -175,15 +206,28 @@ def play(notes, tempo=1.0, hold=0.08, countdown=3.0, hold_notes=False,
           f"（{len(events)} 个按键事件，倍速 x{tempo}，注入方式 {method}）...")
 
     t0 = time.time()
+    paused_at = None
+    pause_total = 0.0
     for t, key, down in events:
-        delay = (t0 + t) - time.time()
+        if _CTRL["stop"]:
+            break
+        while _CTRL["pause"]:
+            if paused_at is None:
+                paused_at = time.time()
+            time.sleep(0.03)
+            if _CTRL["stop"]:
+                break
+        if paused_at is not None:
+            pause_total += time.time() - paused_at
+            paused_at = None
+        delay = (t0 + t + pause_total) - time.time()
         if delay > 0:
             time.sleep(delay)
         if dry_run:
             print(f"[{'DOWN' if down else 'UP  '}] {key}  t={t:.2f}s")
         else:
             _send_key(key, down, method, extra_info)
-    print("回放结束。")
+    print("回放已停止。" if _CTRL["stop"] else "回放结束。")
 
 
 def probe(key="A", repeat=3, interval=0.6, hold=0.08, countdown=3.0,

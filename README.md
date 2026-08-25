@@ -1,7 +1,7 @@
-# melody-ai
+# WWAutoSong
 
 AI 提取一首歌曲的旋律，按「低音 / 中音 / 高音」三个音域各 **7 个音** 量化，
-保存为文件；配套程序读取该文件，把每个音映射到键盘按键并自动输入（弹奏）。
+映射到键盘按键自动弹奏；提供图形界面（计算 / 编辑 / 回放）。
 
 ## 按键映射
 
@@ -16,20 +16,38 @@ AI 提取一首歌曲的旋律，按「低音 / 中音 / 高音」三个音域�
 ## 目录结构
 
 ```
-melody_ai/
+app.py                # GUI 入口（管理员提权 + 启动服务 + 打开浏览器）
+wwautosong/
   notes.py     # 音符 <-> 按键映射
-  separate.py  # 人声分离（Demucs）
-  extract.py   # 旋律提取（CREPE 深度学习音高追踪 + 量化）
-  chords.py    # 和弦估计（chroma 模板匹配）
-  play.py      # 按键注入（Windows ctypes SendInput）
+  separate.py  # 人声分离（Demucs，可选）
+  extract.py   # 旋律提取（basic-pitch / CREPE / 自相关）
+  chords.py    # 和弦估计 + 调性检测
+  play.py      # 按键注入（Windows ctypes SendInput，支持暂停/停止）
   synth.py     # 音符合成（WAV 试听）
-  cli.py       # 命令行入口
-extract_melody.py   # 提取入口
-play_melody.py      # 回放入口
-preview_melody.py   # 试听入口（不开游戏听旋律）
+  config.py    # 配置（保存到安装目录 config.json）
+  server.py    # Web 服务（FastAPI）
+  web/         # 前端（index.html / app.js / style.css）
+extract_melody.py   # 命令行提取入口
+play_melody.py      # 命令行回放入口
+preview_melody.py   # 命令行试听入口
 ```
 
-## 依赖与运行
+## 图形界面
+
+```bash
+uv run python app.py
+```
+
+启动时会**自动请求管理员权限**（UAC），然后打开浏览器进入界面：
+
+- **① 计算**：拖拽音频文件到选择框即可推理；参数可调，配置自动保存到安装目录
+  `config.json`。
+- **② 编辑**：21 轨时间轴编辑器 —— 拖动移动音符、拖右缘改时长、双击加音、
+  Delete 删除、合并同音，并支持编辑元数据（标题/作者/BPM/备注）。
+- **③ 回放**：开始/暂停/重来/停止，支持自定义快捷键（默认 F5/F6/F7），
+  以及浏览器内试听。
+
+## 命令行
 
 用 [uv](https://docs.astral.sh/uv/) 管理（本机已配置清华 PyPI 镜像）。
 

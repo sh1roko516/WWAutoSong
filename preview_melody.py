@@ -3,7 +3,7 @@
 
 用法： uv run python preview_melody.py melody.json [--wave piano] [--limit 30]
 """
-from melody_ai.cli import preview_main
+from wwautosong.cli import preview_main
 
 if __name__ == "__main__":
     preview_main()

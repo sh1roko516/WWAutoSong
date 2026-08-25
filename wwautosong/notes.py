@@ -72,3 +72,9 @@ def note_key(register: str, degree: int) -> str:
 
 KEY_TO_FREQ = {n["key"]: n["freq"] for n in TARGET_NOTES}
 KEY_TO_NOTE = {n["key"]: n["note"] for n in TARGET_NOTES}
+KEY_TO_INFO = {n["key"]: dict(n) for n in TARGET_NOTES}
+
+
+def info_for_key(key: str) -> dict:
+    """返回某按键对应的完整音符信息（register/degree/note/freq/midi）。"""
+    return dict(KEY_TO_INFO.get(key.upper(), {}))

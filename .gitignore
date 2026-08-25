@@ -9,6 +9,8 @@ __pycache__/
 
 # 临时/测试产物
 .piptest/
+uploads/
+config.json
 
 # 大型音频（示例文件与临时解码产物不入库）
 *.flac

@@ -3,7 +3,7 @@
 
 用法： uv run python extract_melody.py <音频文件> [-o melody.json]
 """
-from melody_ai.cli import extract_main
+from wwautosong.cli import extract_main
 
 if __name__ == "__main__":
     extract_main()
