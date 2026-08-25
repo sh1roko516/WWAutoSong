@@ -56,7 +56,7 @@ document.querySelectorAll(".tabs button").forEach(btn => {
     currentTab = btn.dataset.tab;
     $("tab-" + currentTab).classList.add("active");
     if (currentTab === "edit") { setupEditor(); resizeCanvas(); render(); refreshSongList(); }
-    if (currentTab === "play") refreshStatus();
+    if (currentTab === "play") { refreshStatus(); refreshPlaySongList(); }
   });
 });
 
@@ -75,6 +75,8 @@ function saveConfigFromForm() {
   config.hold = parseFloat($("q-hold").value) || 0.08;
   config.countdown = parseFloat($("q-countdown").value) || 0;
   config.method = $("q-method").value;
+  config.window_title = $("q-window-title").value;
+  config.window_process = $("q-window-process").value;
   postConfig();
 }
 async function postConfig() {
@@ -92,7 +94,9 @@ function applyConfigToForm() {
   $("q-tempo").value = config.tempo ?? 1.0;
   $("q-hold").value = config.hold ?? 0.08;
   $("q-countdown").value = config.countdown ?? 3;
-  $("q-method").value = config.method || "scan";
+  $("q-method").value = config.method || "postmessage";
+  $("q-window-title").value = config.window_title || "";
+  $("q-window-process").value = config.window_process || "";
   applyHotkeys();
 }
 
@@ -206,9 +210,12 @@ function setupEditor() {
       d.title = `试听 ${k}${keyInfo[k] ? " · " + keyInfo[k].note : ""}`;
       d.addEventListener("click", () => {
         playNotePreview(k);
-        d.classList.remove("flash");
-        void d.offsetWidth;  // 强制重绘以重触发动画
-        d.classList.add("flash");
+        // 变亮后随声音渐暗（transition 方式，切页不会重触发）
+        d.style.transition = "none";
+        d.style.backgroundColor = "#7fb2ff";
+        void d.offsetWidth;
+        d.style.transition = "background-color 4.5s ease-out";
+        d.style.backgroundColor = "rgba(127,178,255,0)";
       });
       playLabels.appendChild(d);
     });
@@ -676,6 +683,71 @@ function isTyping() {
 // --------------------------------------------------------------------------- #
 // 分页 3：回放（键盘注入）+ 快捷键
 // --------------------------------------------------------------------------- #
+// 播放页独立曲谱
+async function refreshPlaySongList() {
+  try {
+    const list = await api("/api/song/list");
+    const sel = $("play-song-select");
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">— 选择曲谱 —</option>' + list.files.map(f =>
+      `<option value="${f.name}" ${f.name === cur ? "selected" : ""}>${f.name}</option>`).join("");
+  } catch (e) {}
+}
+$("btn-play-open").addEventListener("click", async () => {
+  const name = $("play-song-select").value;
+  if (!name) { refreshPlaySongList(); return; }
+  try {
+    await api("/api/play/song/open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) });
+    mediaDirty = true;
+    mediaStop();
+    refreshStatus();
+  } catch (e) { alert("打开失败：" + e.message); }
+});
+
+// 媒体播放器（可拖动进度条）
+let mediaAudio = new Audio();
+let mediaDirty = true;
+function fmtTime(s) {
+  s = Math.max(0, Math.floor(s || 0));
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+async function ensureMediaAudio() {
+  if (!mediaDirty) return;
+  mediaAudio.src = "/api/play/preview?t=" + Date.now();
+  mediaDirty = false;
+}
+function updateMediaUI() {
+  const dur = mediaAudio.duration || 0;
+  const cur = mediaAudio.currentTime || 0;
+  $("media-time").textContent = fmtTime(cur) + " / " + fmtTime(dur);
+  if (dur > 0) $("media-progress").value = Math.round(cur / dur * 1000);
+}
+$("btn-media-play").addEventListener("click", async () => {
+  if (!mediaAudio.paused) {
+    mediaAudio.pause();
+    $("btn-media-play").textContent = "▶ 播放";
+    return;
+  }
+  if (mediaDirty) await ensureMediaAudio();
+  if (mediaAudio.readyState < 1) await new Promise(r => mediaAudio.addEventListener("loadedmetadata", r, { once: true }));
+  await mediaAudio.play();
+  $("btn-media-play").textContent = "⏸ 暂停";
+});
+function mediaStop() {
+  mediaAudio.pause();
+  mediaAudio.currentTime = 0;
+  $("btn-media-play").textContent = "▶ 播放";
+  updateMediaUI();
+}
+$("btn-media-stop").addEventListener("click", mediaStop);
+$("media-progress").addEventListener("input", () => {
+  const dur = mediaAudio.duration || 0;
+  if (dur > 0) mediaAudio.currentTime = ($("media-progress").value / 1000) * dur;
+});
+mediaAudio.addEventListener("timeupdate", updateMediaUI);
+mediaAudio.addEventListener("ended", () => { $("btn-media-play").textContent = "▶ 播放"; updateMediaUI(); });
+mediaAudio.addEventListener("loadedmetadata", updateMediaUI);
+
 $("btn-start").addEventListener("click", () => { saveConfigFromForm(); api("/api/play/start", { method: "POST" }).catch(e => alert(e.message)); });
 $("btn-pause").addEventListener("click", () => api("/api/play/pause", { method: "POST" }).catch(() => {}));
 $("btn-restart").addEventListener("click", () => { saveConfigFromForm(); api("/api/play/restart", { method: "POST" }).catch(e => alert(e.message)); });

@@ -194,13 +194,6 @@ button.big { padding: 10px 20px; font-size: 15px; }
   cursor: pointer;
   background: transparent;
 }
-.play-labels .pl.flash {
-  animation: noteFlash 4.5s ease-out;
-}
-@keyframes noteFlash {
-  0% { background: #7fb2ff; }
-  100% { background: transparent; }
-}
 .play-labels .spacer { height: 24px; background: #1a1e25; }
 .track-labels .lbl.hi { color: #7fb2ff; }
 .track-labels .lbl.mid { color: #9fd8a8; }
@@ -210,6 +203,19 @@ button.big { padding: 10px 20px; font-size: 15px; }
 
 /* 回放 */
 .play-buttons { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+
+/* 播放控制器（媒体播放器） */
+.player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.player input[type="range"] {
+  flex: 1;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
 audio { width: 100%; margin-top: 6px; }
 
 /* 右键菜单 */

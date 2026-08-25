@@ -26,10 +26,16 @@ ULONG_PTR = ctypes.c_size_t
 
 # 注入方式说明（供提示/文档使用）
 METHODS = {
+    "postmessage": "PostMessage 后台输入（直接发消息给游戏窗口，无需前台焦点）",
     "scan": "纯扫描码（wVk=0，最通用，多数游戏可识别）",
     "scan_vk": "扫描码 + 虚拟键码（同时设置）",
     "vk": "仅虚拟键码（等价 keybd_event）",
 }
+
+WM_KEYDOWN = 0x0100
+WM_KEYUP = 0x0101
+MAPVK_VK_TO_VSC = 0
+_HWND = None
 
 
 class KEYBDINPUT(ctypes.Structure):
@@ -87,8 +93,67 @@ def _hint_admin():
               "运行本脚本（否则按键会被 UIPI 拦截、游戏无反应）。", flush=True)
 
 
+def _process_name(pid: int) -> str:
+    psapi = ctypes.windll.psapi
+    kernel32 = ctypes.windll.kernel32
+    h = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not h:
+        return ""
+    try:
+        buf = ctypes.create_unicode_buffer(260)
+        if psapi.GetModuleBaseNameW(h, None, buf, 260):
+            return buf.value.lower()
+        return ""
+    finally:
+        kernel32.CloseHandle(h)
+
+
+def find_hwnd(title: str = "", process: str = ""):
+    """按窗口标题或进程名查找目标窗口句柄（用于后台 PostMessage 输入）。"""
+    user32 = ctypes.windll.user32
+    if title:
+        hwnd = user32.FindWindowW(None, title)
+        if hwnd:
+            return hwnd
+    if process:
+        proc = process.lower()
+        found = []
+        WNDENUMPROC = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+        def _cb(hwnd, lparam):
+            pid = wintypes.DWORD()
+            user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+            if proc in _process_name(pid.value):
+                found.append(hwnd)
+                return False  # 找到即停止
+            return True
+
+        user32.EnumWindows(WNDENUMPROC(_cb), 0)
+        if found:
+            return found[0]
+    return None
+
+
+def set_target_window(title: str = "", process: str = ""):
+    """设置 PostMessage 输入的目标窗口，返回是否成功。"""
+    global _HWND
+    _HWND = find_hwnd(title, process)
+    return _HWND is not None
+
+
+def _send_key_postmessage(hwnd, key: str, down: bool):
+    vk = ord(key.upper())
+    scan = ctypes.windll.user32.MapVirtualKeyW(vk, MAPVK_VK_TO_VSC)
+    lparam = (scan << 16) | (0 if down else ((1 << 30) | (1 << 31)))
+    ctypes.windll.user32.PostMessageW(hwnd, WM_KEYDOWN if down else WM_KEYUP, vk, lparam)
+
+
 def _send_key(key: str, down: bool, method: str = "scan", extra_info: int = 0):
     key = key.upper()
+    if method == "postmessage":
+        if _HWND:
+            _send_key_postmessage(_HWND, key, down)
+        return
     inp = INPUT()
     inp.type = INPUT_KEYBOARD
     inp.union.ki.time = 0
@@ -151,11 +216,18 @@ def is_playing():
 
 
 def play(notes, tempo=1.0, hold=0.08, countdown=3.0, hold_notes=False,
-         dry_run=False, limit=None, method="scan", extra_info=0, chords=None):
+         dry_run=False, limit=None, method="scan", extra_info=0, chords=None,
+         window_title="", window_process=""):
     """按时间轴回放旋律 + 和弦伴奏（和弦多键同时按下）。"""
     if not dry_run:
         _ensure_windows()
         _hint_admin()
+    if method == "postmessage" and not dry_run:
+        ok = set_target_window(window_title, window_process)
+        if not ok:
+            print(f"[PostMessage] 未找到目标窗口（标题='{window_title}' 进程='{window_process}'），"
+                  f"回退为前台输入", flush=True)
+            method = "scan"
     ctrl_reset()
 
     notes = notes[:limit] if limit is not None else notes

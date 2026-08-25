@@ -21,7 +21,9 @@ DEFAULTS = {
     # —— 回放参数 ——
     "hold": 0.08,
     "tempo": 1.0,
-    "method": "scan",              # scan / scan_vk / vk
+    "method": "postmessage",       # postmessage / scan / scan_vk / vk
+    "window_title": "",            # PostMessage 目标窗口标题（留空用进程名）
+    "window_process": "Client-Win64-Shipping.exe",  # PostMessage 目标进程名
     "countdown": 3.0,
     # —— 快捷键 ——
     "hotkeys": {

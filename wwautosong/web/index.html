@@ -132,12 +132,30 @@
     <!-- ============ 分页 3：回放 ============ -->
     <section id="tab-play" class="tab">
       <div class="panel">
-        <h3>回放控制</h3>
+        <h3>曲谱</h3>
+        <div class="grid">
+          <label>选择曲谱
+            <select id="play-song-select"></select>
+          </label>
+          <label class="checkbox">
+            <button id="btn-play-open">打开</button>
+          </label>
+        </div>
+
+        <h3>播放控制器</h3>
+        <div class="player">
+          <button id="btn-media-play" class="primary big">▶ 播放</button>
+          <button id="btn-media-stop" class="big">⏹ 停止</button>
+          <span id="media-time" class="hint">0:00 / 0:00</span>
+          <input type="range" id="media-progress" min="0" max="1000" value="0">
+        </div>
+
+        <h3>键盘注入</h3>
         <div class="play-buttons">
-          <button id="btn-start" class="primary big">▶ 开始</button>
-          <button id="btn-pause" class="big">⏸ 暂停</button>
-          <button id="btn-restart" class="big">⏮ 重来</button>
-          <button id="btn-stop" class="big">⏹ 停止</button>
+          <button id="btn-start" class="primary">▶ 开始</button>
+          <button id="btn-pause">⏸ 暂停</button>
+          <button id="btn-restart">⏮ 重来</button>
+          <button id="btn-stop">⏹ 停止</button>
         </div>
 
         <h3>回放参数</h3>
@@ -147,11 +165,14 @@
           <label>倒计时(s) <input type="number" id="q-countdown" step="1" min="0" value="3"></label>
           <label>注入方式
             <select id="q-method">
+              <option value="postmessage">postmessage（后台）</option>
               <option value="scan">scan</option>
               <option value="scan_vk">scan_vk</option>
               <option value="vk">vk</option>
             </select>
           </label>
+          <label>目标窗口标题 <input type="text" id="q-window-title" placeholder="留空用进程名"></label>
+          <label>目标进程名 <input type="text" id="q-window-process"></label>
         </div>
 
         <h3>快捷键绑定（点击后按下按键）</h3>
@@ -160,10 +181,7 @@
           <label>暂停 <input type="text" id="hk-pause" readonly></label>
           <label>重来 <input type="text" id="hk-restart" readonly></label>
         </div>
-        <p class="hint">快捷键在本页面（浏览器聚焦时）生效；回放会先倒计时，期间切到游戏窗口即可。</p>
-
-        <h3>预览试听</h3>
-        <audio id="preview-audio" controls></audio>
+        <p class="hint">快捷键在本页面（浏览器聚焦时）生效；键盘注入会先倒计时，期间切到游戏窗口即可。</p>
       </div>
     </section>
   </main>

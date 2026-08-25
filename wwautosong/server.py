@@ -29,6 +29,8 @@ STATE = {
     "song": None,
     "song_path": None,
     "song_name": None,
+    "play_song": None,
+    "play_song_name": None,
     "playing": False,
     "config": config_mod.load(),
 }
@@ -188,9 +190,43 @@ def list_songs():
 # --------------------------------------------------------------------------- #
 # 回放
 # --------------------------------------------------------------------------- #
+@app.post("/api/play/song/open")
+def play_open_song(body: dict):
+    """播放页独立打开曲谱文件。"""
+    name = body.get("name")
+    p = SONGS_DIR / name
+    if not p.exists():
+        return JSONResponse({"error": "文件不存在"}, status_code=404)
+    with open(p, "r", encoding="utf-8") as f:
+        STATE["play_song"] = json.load(f)
+    STATE["play_song_name"] = name
+    return STATE["play_song"]
+
+
+@app.get("/api/play/song")
+def play_get_song():
+    s = STATE["play_song"] or STATE["song"]
+    if s is None:
+        return JSONResponse({"error": "未加载曲谱"}, status_code=404)
+    return s
+
+
+@app.get("/api/play/preview")
+def play_preview():
+    song = STATE["play_song"] or STATE["song"]
+    if song is None:
+        return JSONResponse({"error": "无曲谱"}, status_code=404)
+    cfg = STATE["config"]
+    x = synth.render(song, sr=48000, tempo=float(cfg.get("tempo", 1.0)),
+                     wave_type="piano", amp=0.4)
+    out = INSTALL_DIR / "play_preview_cache.wav"
+    synth.write_wav(str(out), x, 48000)
+    return FileResponse(str(out), media_type="audio/wav", filename="preview.wav")
+
+
 def _play_worker():
     cfg = STATE["config"]
-    song = STATE["song"] or {}
+    song = STATE["play_song"] or STATE["song"] or {}
     try:
         play.play(
             song.get("notes", []),
@@ -198,6 +234,8 @@ def _play_worker():
             hold=float(cfg.get("hold", 0.08)),
             countdown=float(cfg.get("countdown", 0.0)),
             method=cfg.get("method", "scan"),
+            window_title=cfg.get("window_title", ""),
+            window_process=cfg.get("window_process", ""),
         )
     except Exception as e:
         print("回放异常：", e)
