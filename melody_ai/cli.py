@@ -39,8 +39,10 @@ def extract_main(argv=None):
     p.add_argument("--separate-model", choices=["htdemucs", "htdemucs_ft"], default="htdemucs",
                    help="Demucs 分离模型：htdemucs(默认,快) / htdemucs_ft(更准但慢约4倍)")
     p.add_argument("--shifts", type=int, default=1, help="分离 shift-trick 次数（默认 1，越大越稳但更慢）")
+    p.add_argument("--prominence", type=float, default=2.0,
+                   help="转折点最小音高差（半音，默认 2.0；越小音符越多越碎）")
     p.add_argument("--no-chords", action="store_true", help="不估计和弦伴奏（只输出旋律）")
-    p.add_argument("--chord-hop", type=float, default=0.5, help="和弦估计时间间隔秒（默认 0.5）")
+    p.add_argument("--chord-hop", type=float, default=2.0, help="和弦估计时间间隔秒（默认 2.0）")
     args = p.parse_args(argv)
 
     song = extract.extract_melody(
@@ -48,7 +50,7 @@ def extract_main(argv=None):
         device=args.device, decoder=args.decoder, batch_size=args.batch_size,
         fmin=args.fmin, fmax=args.fmax, min_duration=args.min_dur,
         merge_gap=args.merge_gap, periodicity_thresh=args.periodicity,
-        conf_thresh=args.conf,
+        conf_thresh=args.conf, min_prominence=args.prominence,
         separate=not args.no_separate, separate_model=args.separate_model,
         shifts=args.shifts, chords=not args.no_chords, chord_hop=args.chord_hop,
     )

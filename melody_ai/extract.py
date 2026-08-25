@@ -218,6 +218,113 @@ def track_pitch_crepe(x, sr, fmin=260.0, fmax=1000.0, hop_ms=10.0,
 # --------------------------------------------------------------------------- #
 # 量化 + 建音符
 # --------------------------------------------------------------------------- #
+def _fill_short_gaps(voiced, hop, sr, max_gap=0.35):
+    """把短于 max_gap 的无声间隙视为同一句（填充为 voiced），避免呼吸切断旋律。"""
+    filled = voiced.copy()
+    n = len(voiced)
+    gap_frames = max(1, int(max_gap * sr / hop))
+    i = 0
+    while i < n:
+        if filled[i]:
+            i += 1
+            continue
+        j = i
+        while j < n and not filled[j]:
+            j += 1
+        if 0 < i and j < n and 0 < (j - i) <= gap_frames:
+            filled[i:j] = True
+        i = j
+    return filled
+
+
+def _rdp_simplify(midi, epsilon):
+    """Ramer-Douglas-Peucker 曲线简化：返回音高曲线的关键转折点下标（已排序）。
+
+    epsilon 为容差（半音）：只保留偏离直线超过 epsilon 的点，即曲线的"骨架顶点"。
+    """
+    n = len(midi)
+    if n < 3:
+        return list(range(n))
+    keep = {0, n - 1}
+
+    def rec(lo, hi):
+        if hi <= lo + 1:
+            return
+        max_d, max_i = -1.0, lo
+        for i in range(lo + 1, hi):
+            t = (i - lo) / (hi - lo)
+            d = abs(midi[i] - (midi[lo] + t * (midi[hi] - midi[lo])))
+            if d > max_d:
+                max_d, max_i = d, i
+        if max_d > epsilon:
+            rec(lo, max_i)
+            keep.add(max_i)
+            rec(max_i, hi)
+
+    rec(0, n - 1)
+    return sorted(keep)
+
+
+def _contour_notes(f0, voiced, sr, hop, min_duration=0.10, min_prominence=2.0,
+                   smooth_win=61):
+    """轮廓法：把旋律看作一条音高曲线，音符放在曲线的转折点（局部极值）与句首。
+
+    先重度平滑（中值 + Savitzky-Golay）去掉颤音/快速抖动，再对平滑曲线找转折点，
+    只保留音高变化显著的转折点，从而得到稀疏但可辨识的旋律骨架。
+    """
+    import scipy.signal as sig
+
+    n = len(f0)
+    if n == 0:
+        return []
+
+    filled = _fill_short_gaps(voiced, hop, sr)
+
+    notes = []
+    i = 0
+    while i < n:
+        if not filled[i]:
+            i += 1
+            continue
+        j = i
+        while j < n and filled[j]:
+            j += 1
+        if (j - i) * hop / sr < 0.25:      # 丢弃过短的小段（前奏/呼吸噪声）
+            i = j
+            continue
+
+        midi = np.array([freq_to_midi(float(f0[k])) if f0[k] > 0 else np.nan
+                         for k in range(i, j)])
+        # 句内 NaN 线性插值
+        xs = np.arange(len(midi))
+        ok = ~np.isnan(midi)
+        if int(ok.sum()) < 2:
+            i = j
+            continue
+        midi = np.interp(xs, xs[ok], midi[ok])
+
+        # 重度平滑：先中值去野值，再 Savitzky-Golay 保形平滑
+        if len(midi) >= 11:
+            midi = sig.medfilt(midi, kernel_size=11)
+        w = min(smooth_win, len(midi) - (1 if len(midi) % 2 == 0 else 0))
+        if w >= 5 and w % 2 == 1:
+            midi = sig.savgol_filter(midi, w, 3)
+
+        # 曲线简化：保留最能代表曲线形状的转折点（骨架顶点）
+        kept = _rdp_simplify(midi, min_prominence)
+
+        for ii, k in enumerate(kept):
+            end_k = kept[ii + 1] if ii + 1 < len(kept) else len(midi) - 1
+            start = (i + k) * hop / sr
+            end = (i + end_k) * hop / sr
+            info = snap_midi(midi[k])
+            info["start"] = round(start, 4)
+            info["duration"] = round(max(min_duration, end - start), 4)
+            notes.append(info)
+        i = j
+    return notes
+
+
 def _merge_gaps(notes, merge_gap):
     """合并被短暂静音切开的同音音符（间隙 <= merge_gap 时视为一个持续音）。"""
     out = []
@@ -274,8 +381,8 @@ def _snap_and_build(f0, voiced, sr, hop, min_duration, merge_gap, smooth_frames=
 def extract_notes(x, sr, engine="crepe", fmin=260.0, fmax=1000.0,
                   win=2048, hop=512, hop_ms=10.0, min_duration=0.10,
                   merge_gap=0.15, conf_thresh=0.6, periodicity_thresh=0.5,
-                  smooth=5, smooth_frames=5, model="full", batch_size=None,
-                  device="auto", decoder="argmax"):
+                  smooth=5, smooth_frames=5, min_prominence=2.0,
+                  model="full", batch_size=None, device="auto", decoder="argmax"):
     """从采样数组提取音符序列（engine: crepe | autocorr）。"""
     if engine == "crepe":
         hop = max(1, int(round(sr * hop_ms / 1000.0)))
@@ -285,7 +392,8 @@ def extract_notes(x, sr, engine="crepe", fmin=260.0, fmax=1000.0,
     else:
         f0, voiced = track_pitch_autocorr(
             x, sr, fmin, fmax, win, hop, conf_thresh, smooth)
-    return _snap_and_build(f0, voiced, sr, hop, min_duration, merge_gap, smooth_frames)
+    return _contour_notes(f0, voiced, sr, hop, min_duration=min_duration,
+                          min_prominence=min_prominence)
 
 
 def _estimate_chords(audio_path, hop_time=0.5):
@@ -310,10 +418,11 @@ def _estimate_chords(audio_path, hop_time=0.5):
 def extract_melody(audio_path, sr=None, engine="crepe", fmin=260.0, fmax=1000.0,
                    win=2048, hop=512, hop_ms=10.0, min_duration=0.10,
                    merge_gap=0.15, conf_thresh=0.6, periodicity_thresh=0.5,
-                   smooth=5, smooth_frames=5, model="full", batch_size=None,
+                   smooth=5, smooth_frames=5, min_prominence=2.0,
+                   model="full", batch_size=None,
                    device="auto", decoder="argmax", separate=True,
                    separate_model="htdemucs", shifts=1, chords=True,
-                   chord_hop=0.5):
+                   chord_hop=2.0):
     """完整提取流程，返回可直接 JSON 序列化的字典。"""
     if sr is None:
         sr = CREPE_SR if engine == "crepe" else CLASSIC_SR
@@ -334,7 +443,8 @@ def extract_melody(audio_path, sr=None, engine="crepe", fmin=260.0, fmax=1000.0,
             win=win, hop=hop, hop_ms=hop_ms, min_duration=min_duration,
             merge_gap=merge_gap, conf_thresh=conf_thresh,
             periodicity_thresh=periodicity_thresh,
-            smooth=smooth, smooth_frames=smooth_frames, model=model,
+            smooth=smooth, smooth_frames=smooth_frames,
+            min_prominence=min_prominence, model=model,
             batch_size=batch_size, device=device, decoder=decoder,
         )
         duration = round(len(x) / sr, 3)
