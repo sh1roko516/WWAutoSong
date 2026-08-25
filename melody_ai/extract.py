@@ -232,7 +232,7 @@ def _merge_gaps(notes, merge_gap):
     return out
 
 
-def _snap_and_build(f0, voiced, sr, hop, min_duration, merge_gap):
+def _snap_and_build(f0, voiced, sr, hop, min_duration, merge_gap, smooth_frames=5):
     """把逐帧基频量化为最近目标音，合并相邻同音帧得到音符序列。"""
     n = len(f0)
     snapped = np.full(n, -1, dtype=np.int32)
@@ -240,10 +240,11 @@ def _snap_and_build(f0, voiced, sr, hop, min_duration, merge_gap):
         if voiced[i] and f0[i] > 0:
             snapped[i] = snap_midi(freq_to_midi(float(f0[i])))["midi"]
 
-    # 3 帧窗口中值平滑，消除量化边界抖动
+    # 中值平滑，消除颤音/量化边界抖动导致的碎音
+    k = max(1, smooth_frames // 2)
     smoothed = snapped.copy()
     for i in range(n):
-        lo, hi = max(0, i - 1), min(n, i + 2)
+        lo, hi = max(0, i - k), min(n, i + k + 1)
         seg = snapped[lo:hi]
         valid = seg[seg >= 0]
         if valid.size:
@@ -271,10 +272,10 @@ def _snap_and_build(f0, voiced, sr, hop, min_duration, merge_gap):
 
 
 def extract_notes(x, sr, engine="crepe", fmin=260.0, fmax=1000.0,
-                  win=2048, hop=512, hop_ms=10.0, min_duration=0.06,
-                  merge_gap=0.12, conf_thresh=0.6, periodicity_thresh=0.5,
-                  smooth=5, model="full", batch_size=None, device="auto",
-                  decoder="argmax"):
+                  win=2048, hop=512, hop_ms=10.0, min_duration=0.10,
+                  merge_gap=0.15, conf_thresh=0.6, periodicity_thresh=0.5,
+                  smooth=5, smooth_frames=5, model="full", batch_size=None,
+                  device="auto", decoder="argmax"):
     """从采样数组提取音符序列（engine: crepe | autocorr）。"""
     if engine == "crepe":
         hop = max(1, int(round(sr * hop_ms / 1000.0)))
@@ -284,36 +285,66 @@ def extract_notes(x, sr, engine="crepe", fmin=260.0, fmax=1000.0,
     else:
         f0, voiced = track_pitch_autocorr(
             x, sr, fmin, fmax, win, hop, conf_thresh, smooth)
-    return _snap_and_build(f0, voiced, sr, hop, min_duration, merge_gap)
+    return _snap_and_build(f0, voiced, sr, hop, min_duration, merge_gap, smooth_frames)
+
+
+def _estimate_chords(audio_path, hop_time=0.5):
+    """估计和弦并把每个和弦映射到低音区按键，合并相邻同和弦，返回事件列表。"""
+    from . import chords as chords_mod
+
+    raw = chords_mod.estimate_chords(audio_path, hop_time=hop_time)
+    out = []
+    for start, name in raw:
+        if out and out[-1]["chord"] == name:
+            out[-1]["duration"] = round(start + hop_time - out[-1]["start"], 2)
+            continue
+        out.append({
+            "start": round(start, 2),
+            "duration": round(hop_time, 2),
+            "chord": name,
+            "keys": chords_mod.chord_to_keys(name, "low"),
+        })
+    return out
 
 
 def extract_melody(audio_path, sr=None, engine="crepe", fmin=260.0, fmax=1000.0,
-                   win=2048, hop=512, hop_ms=10.0, min_duration=0.06,
-                   merge_gap=0.12, conf_thresh=0.6, periodicity_thresh=0.5,
-                   smooth=5, model="full", batch_size=None, device="auto",
-                   decoder="argmax"):
+                   win=2048, hop=512, hop_ms=10.0, min_duration=0.10,
+                   merge_gap=0.15, conf_thresh=0.6, periodicity_thresh=0.5,
+                   smooth=5, smooth_frames=5, model="full", batch_size=None,
+                   device="auto", decoder="argmax", separate=True,
+                   separate_model="htdemucs", shifts=1, chords=True,
+                   chord_hop=0.5):
     """完整提取流程，返回可直接 JSON 序列化的字典。"""
     if sr is None:
         sr = CREPE_SR if engine == "crepe" else CLASSIC_SR
 
-    wav = decode_to_wav(audio_path, sr)
+    wav = None
     try:
-        x, sr = read_wav_mono(wav)
+        if separate and engine == "crepe":
+            from .separate import separate_vocals
+            x, sr = separate_vocals(audio_path, separate_model, device=device,
+                                    shifts=shifts, sr_out=CREPE_SR)
+        else:
+            wav = decode_to_wav(audio_path, sr)
+            x, sr = read_wav_mono(wav)
+
         x = bandpass(x, sr, fmin, fmax)      # 旋律频段带通，突出主旋律
         notes = extract_notes(
             x, sr, engine=engine, fmin=fmin, fmax=fmax,
             win=win, hop=hop, hop_ms=hop_ms, min_duration=min_duration,
             merge_gap=merge_gap, conf_thresh=conf_thresh,
             periodicity_thresh=periodicity_thresh,
-            smooth=smooth, model=model, batch_size=batch_size, device=device,
-            decoder=decoder,
+            smooth=smooth, smooth_frames=smooth_frames, model=model,
+            batch_size=batch_size, device=device, decoder=decoder,
         )
         duration = round(len(x) / sr, 3)
+        chord_list = _estimate_chords(audio_path, chord_hop) if chords else []
     finally:
-        try:
-            os.remove(wav)
-        except OSError:
-            pass
+        if wav:
+            try:
+                os.remove(wav)
+            except OSError:
+                pass
 
     counts = {r: 0 for r in REGISTERS}
     for n in notes:
@@ -328,9 +359,12 @@ def extract_melody(audio_path, sr=None, engine="crepe", fmin=260.0, fmax=1000.0,
             "note_counts": counts,
             "engine": engine,
             "model": model if engine == "crepe" else None,
+            "separated": bool(separate and engine == "crepe"),
+            "separate_model": separate_model if (separate and engine == "crepe") else None,
             "fmin": fmin,
             "fmax": fmax,
             "min_duration": min_duration,
+            "chord_count": len(chord_list),
             "scale": "C 大调 (do re mi fa sol la si)",
         },
         "mapping": {
@@ -339,4 +373,5 @@ def extract_melody(audio_path, sr=None, engine="crepe", fmin=260.0, fmax=1000.0,
             "low": REGISTER_KEYS["low"],
         },
         "notes": notes,
+        "chords": chord_list,
     }

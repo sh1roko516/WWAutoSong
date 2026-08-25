@@ -47,24 +47,46 @@ def _note_wave(freq: float, duration: float, sr: int, wave_type: str, amp: float
     return (amp * env * w).astype(np.float32)
 
 
-def render(song, sr=44100, tempo=1.0, wave_type="piano", amp=0.4):
-    """把整个旋律渲染为 float32 波形（[-1, 1]）。"""
+def render(song, sr=44100, tempo=1.0, wave_type="piano", amp=0.4, chord_amp=0.28):
+    """把旋律 + 和弦伴奏渲染为 float32 波形（[-1, 1]）。"""
+    from .notes import KEY_TO_FREQ
+
     notes = song["notes"]
-    if not notes:
+    chords = song.get("chords", [])
+    if not notes and not chords:
         return np.zeros(int(sr * 0.5), dtype=np.float32)
 
-    end_time = max(n["start"] + n["duration"] for n in notes) / tempo
+    end_time = 0.0
+    for n in notes:
+        end_time = max(end_time, (n["start"] + n["duration"]) / tempo)
+    for c in chords:
+        end_time = max(end_time, (c["start"] + c["duration"]) / tempo)
     out = np.zeros(int(math.ceil((end_time + 0.2) * sr)), dtype=np.float32)
 
-    for n in notes:
-        start = n["start"] / tempo
-        dur = n["duration"] / tempo
-        wave = _note_wave(n["freq"], dur, sr, wave_type, amp)
+    def add(wave, start):
         idx = int(round(start * sr))
         if idx >= len(out):
-            continue
+            return
         end = min(len(out), idx + len(wave))
         out[idx:end] += wave[:end - idx]
+
+    # 旋律
+    for n in notes:
+        wave = _note_wave(n["freq"], n["duration"] / tempo, sr, wave_type, amp)
+        add(wave, n["start"] / tempo)
+
+    # 和弦伴奏：各音略微错开 25ms，模拟手弹的滚奏
+    for c in chords:
+        start = c["start"] / tempo
+        dur = c["duration"] / tempo
+        for j, key in enumerate(c.get("keys", [])):
+            freq = KEY_TO_FREQ.get(key)
+            if freq is None:
+                continue
+            s = start + j * 0.025
+            d = max(0.05, dur - j * 0.025)
+            wave = _note_wave(freq, d, sr, wave_type, chord_amp)
+            add(wave, s)
 
     peak = float(np.max(np.abs(out))) if out.size else 0.0
     if peak > 1e-6:

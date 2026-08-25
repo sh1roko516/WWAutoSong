@@ -5,6 +5,7 @@ description = "AI 提取歌曲旋律（低/中/高音域，各 7 个音）并映
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "demucs>=4.0.1",
     "numpy>=2.0",
     "torch>=2.13.0",
     "torchcrepe>=0.0.24",

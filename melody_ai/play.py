@@ -121,28 +121,46 @@ def load_song(path: str) -> dict:
 
 
 def play(notes, tempo=1.0, hold=0.08, countdown=3.0, hold_notes=False,
-         dry_run=False, limit=None, method="scan", extra_info=0):
-    """按时间轴回放音符。tempo 为倍速，countdown 为开始前倒计时秒数。"""
+         dry_run=False, limit=None, method="scan", extra_info=0, chords=None):
+    """按时间轴回放旋律 + 和弦伴奏（和弦多键同时按下）。"""
     if not dry_run:
         _ensure_windows()
         _hint_admin()
 
-    total = len(notes) if limit is None else min(limit, len(notes))
+    notes = notes[:limit] if limit is not None else notes
+    chords = chords or []
+    if limit is not None and notes:
+        # 只回放到最后一个音符附近，和弦也截断到同一时间窗
+        end_t = max(n["start"] + n["duration"] for n in notes)
+        chords = [c for c in chords if c["start"] < end_t]
 
-    # 预计算相邻音符时间间隔与可按住时长
+    # 旋律相邻间隔（用于长音按住时长）
     gaps = []
     prev = None
     for n in notes:
         gaps.append(0.0 if prev is None else (n["start"] - prev) / tempo)
         prev = n["start"]
 
-    hold_durs = []
+    # 构造按键事件时间线 (time, key, is_down)
+    events = []
     for i, n in enumerate(notes):
-        if not hold_notes:
-            hold_durs.append(hold)
-            continue
-        nxt = gaps[i + 1] if i + 1 < len(notes) else n["duration"] / tempo
-        hold_durs.append(max(0.02, min(n["duration"] / tempo, max(nxt * 0.85, 0.02))))
+        s = n["start"] / tempo
+        if hold_notes:
+            nxt = gaps[i + 1] if i + 1 < len(notes) else n["duration"] / tempo
+            d = max(0.02, min(n["duration"] / tempo, max(nxt * 0.85, 0.02)))
+        else:
+            d = hold
+        events.append((s, n["key"], True))
+        events.append((s + d, n["key"], False))
+    for c in chords:
+        s = c["start"] / tempo
+        e = s + c["duration"] / tempo
+        for k in c.get("keys", []):
+            events.append((s, k, True))
+            events.append((e, k, False))
+
+    # 同一时刻先按下、后抬起
+    events.sort(key=lambda ev: (ev[0], 0 if ev[2] else 1))
 
     if countdown > 0:
         print(f"将在 {countdown} 秒后开始，请把焦点切到目标窗口（游戏/应用）...")
@@ -153,19 +171,18 @@ def play(notes, tempo=1.0, hold=0.08, countdown=3.0, hold_notes=False,
         if countdown - whole > 0:
             time.sleep(countdown - whole)
 
-    print(f"开始回放 {total} 个音符（共 {len(notes)} 个，倍速 x{tempo}，注入方式 {method}）...")
-    for i, n in enumerate(notes):
-        if limit is not None and i >= limit:
-            break
-        if gaps[i] > 0:
-            time.sleep(gaps[i])
+    print(f"开始回放：{len(notes)} 个旋律音 + {len(chords)} 个和弦 "
+          f"（{len(events)} 个按键事件，倍速 x{tempo}，注入方式 {method}）...")
+
+    t0 = time.time()
+    for t, key, down in events:
+        delay = (t0 + t) - time.time()
+        if delay > 0:
+            time.sleep(delay)
         if dry_run:
-            print(f"[{i:>5}] {n['register_label']}{n['note']}({n['degree_name']}) "
-                  f"-> {n['key']}  t={n['start']:.2f}s  d={n['duration']:.2f}s")
+            print(f"[{'DOWN' if down else 'UP  '}] {key}  t={t:.2f}s")
         else:
-            _send_key(n["key"], True, method, extra_info)
-            time.sleep(hold_durs[i])
-            _send_key(n["key"], False, method, extra_info)
+            _send_key(key, down, method, extra_info)
     print("回放结束。")
 
 

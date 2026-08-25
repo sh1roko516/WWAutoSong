@@ -68,3 +68,7 @@ def snap_midi(midi: float) -> dict | None:
 def note_key(register: str, degree: int) -> str:
     """由音域（low/mid/high）与音级（1~7）得到对应按键。"""
     return REGISTER_KEYS[register][degree - 1]
+
+
+KEY_TO_FREQ = {n["key"]: n["freq"] for n in TARGET_NOTES}
+KEY_TO_NOTE = {n["key"]: n["note"] for n in TARGET_NOTES}

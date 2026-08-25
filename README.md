@@ -18,7 +18,9 @@ AI 提取一首歌曲的旋律，按「低音 / 中音 / 高音」三个音域�
 ```
 melody_ai/
   notes.py     # 音符 <-> 按键映射
+  separate.py  # 人声分离（Demucs）
   extract.py   # 旋律提取（CREPE 深度学习音高追踪 + 量化）
+  chords.py    # 和弦估计（chroma 模板匹配）
   play.py      # 按键注入（Windows ctypes SendInput）
   synth.py     # 音符合成（WAV 试听）
   cli.py       # 命令行入口
@@ -59,8 +61,8 @@ uv run python preview_melody.py melody.json --limit 30 # 只听前 30 个音
 uv run python preview_melody.py melody.json --wave sine --no-play -o p.wav  # 只存文件
 ```
 
-> 提取依赖 ffmpeg（解码）、numpy（数值）与 torch + torchcrepe（CREPE 深度学习模型，
-> 权重已内置、离线可用）。按键注入用纯标准库 ctypes，无需额外依赖。
+> 提取依赖 ffmpeg（解码）、numpy（数值）、torch + torchcrepe（CREPE 音高模型）与
+> demucs（人声分离，权重从 hf-mirror.com 下载并缓存）。按键注入用纯标准库 ctypes。
 
 ### GPU 加速（CUDA）
 
@@ -101,10 +103,11 @@ uv run python extract_melody.py "歌曲.flac" --model tiny
 ## 常用参数
 
 - `extract_melody.py`：`--engine crepe|autocorr` 切换引擎（默认 crepe 深度学习），
-  `--model full|tiny` 选 CREPE 模型（full 精度高 / tiny 快），`--device auto|cuda|cpu`
-  选推理设备，`--decoder argmax|viterbi` 选解码器（argmax 快，默认 / viterbi 更平滑但慢），
-  `--batch-size` 调批大小（显存不足会自动减半），`--fmin/--fmax` 限定旋律音域，
-  `--periodicity` 调节 CREPE 置信度阈值，`--min-dur` 过滤短噪声，`--conf` 为经典引擎阈值。
+  `--model full|tiny` 选 CREPE 模型，`--device auto|cuda|cpu` 选推理设备，
+  `--decoder argmax|viterbi` 选解码器，`--batch-size` 调批大小（显存不足自动减半），
+  `--no-separate` 关闭人声分离，`--separate-model htdemucs|htdemucs_ft` 选分离模型，
+  `--no-chords` 关闭和弦伴奏，`--chord-hop` 和弦估计间隔，`--fmin/--fmax` 限定音域，
+  `--periodicity` 调节 CREPE 置信度阈值，`--min-dur` 过滤碎音，`--conf` 为经典引擎阈值。
 - `play_melody.py`：`--tempo` 倍速、`--countdown` 倒计时、`--hold` 按键时长、
   `--hold-notes` 长音、`--limit` 只播前 N 个、`--dry-run` 只打印。
 - `preview_melody.py`：`--wave piano|sine|triangle|square` 选音色、`--tempo` 倍速、
@@ -112,11 +115,12 @@ uv run python extract_melody.py "歌曲.flac" --model tiny
 
 ## 说明与限制
 
-- 提取流程（默认）：**频域带通滤波（260~1000Hz 旋律频段，抑制低音/打击乐）
-  → CREPE 深度卷积网络逐帧估计基频 → 置信度门控 → 量化到 C 大调目标音**。
-  CREPE 是端到端训练的神经网络音高追踪器，对音色/泛音稳健、几乎无误八度，
-  比经典自相关法准得多；但仍是「单声部」追踪，对完整混音得到的是主旋律的
-  高精度近似（不保证等于人声）。主旋律偏低时调小 `--fmin`，偏高时调大 `--fmax`。
+- 提取流程（默认）：**Demucs 人声分离（鼓/贝斯/其他/人声四轨，取人声）
+  → 频域带通 → CREPE 深度网络逐帧估计基频 → 置信度门控 + 中值平滑
+  → 量化到 C 大调目标音**。人声分离后旋律明显更干净、更接近主旋律；
+  和弦伴奏由 chroma 模板匹配估计（量化到 C 大调低音区），回放时与旋律同时按下。
+- 主旋律偏低时调小 `--fmin`，偏高时调大 `--fmax`。歌曲若非 C 大调，旋律与和弦
+  都会量化到 C 大调（轮廓保留、绝对音高有整体偏移）。
 - 经典自相关引擎（`--engine autocorr`）作为无 torch 环境的备选，精度较低。
 - 按键注入目前仅支持 Windows；`--dry-run` 可在任意平台安全预览。
 

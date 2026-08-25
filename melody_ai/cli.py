@@ -29,11 +29,18 @@ def extract_main(argv=None):
                    help="分析采样率（默认按引擎：crepe=16000, autocorr=22050）")
     p.add_argument("--fmin", type=float, default=260.0, help="最低频率 Hz（默认 260，过低会混入低音伴奏）")
     p.add_argument("--fmax", type=float, default=1000.0, help="最高频率 Hz（默认 1000）")
-    p.add_argument("--min-dur", type=float, default=0.06, help="最短音符时长秒（默认 0.06）")
-    p.add_argument("--merge-gap", type=float, default=0.12,
-                   help="同音间隙合并阈值秒（默认 0.12，把短暂静音切开的持续音合并）")
+    p.add_argument("--min-dur", type=float, default=0.10, help="最短音符时长秒（默认 0.10，过滤碎音）")
+    p.add_argument("--merge-gap", type=float, default=0.15,
+                   help="同音间隙合并阈值秒（默认 0.15，把短暂静音切开的持续音合并）")
     p.add_argument("--periodicity", type=float, default=0.5, help="CREPE 置信度阈值 0~1（默认 0.5）")
     p.add_argument("--conf", type=float, default=0.6, help="自相关置信度阈值 0~1（仅 autocorr）")
+    p.add_argument("--no-separate", action="store_true",
+                   help="不做人声分离（直接对原始混音追踪，更快但更碎更乱）")
+    p.add_argument("--separate-model", choices=["htdemucs", "htdemucs_ft"], default="htdemucs",
+                   help="Demucs 分离模型：htdemucs(默认,快) / htdemucs_ft(更准但慢约4倍)")
+    p.add_argument("--shifts", type=int, default=1, help="分离 shift-trick 次数（默认 1，越大越稳但更慢）")
+    p.add_argument("--no-chords", action="store_true", help="不估计和弦伴奏（只输出旋律）")
+    p.add_argument("--chord-hop", type=float, default=0.5, help="和弦估计时间间隔秒（默认 0.5）")
     args = p.parse_args(argv)
 
     song = extract.extract_melody(
@@ -42,14 +49,17 @@ def extract_main(argv=None):
         fmin=args.fmin, fmax=args.fmax, min_duration=args.min_dur,
         merge_gap=args.merge_gap, periodicity_thresh=args.periodicity,
         conf_thresh=args.conf,
+        separate=not args.no_separate, separate_model=args.separate_model,
+        shifts=args.shifts, chords=not args.no_chords, chord_hop=args.chord_hop,
     )
     with open(args.output, "w", encoding="utf-8") as f:
         json.dump(song, f, ensure_ascii=False, indent=2)
 
     meta = song["meta"]
     counts = meta["note_counts"]
+    sep = "分离人声" if meta.get("separated") else "原始混音"
     print(f"提取完成 -> {args.output}  (引擎: {meta['engine']}"
-          + (f"/{meta['model']}" if meta["model"] else "") + ")")
+          + (f"/{meta['model']}" if meta["model"] else "") + f", {sep})")
     print(f"  音符总数: {meta['total_notes']}  时长: {meta['duration_seconds']}s")
     print(f"  低音: {counts['low']}  中音: {counts['mid']}  高音: {counts['high']}")
 
@@ -83,12 +93,14 @@ def play_main(argv=None):
         p.error("需要提供旋律 JSON 文件，或使用 --probe 进入测试模式")
 
     song = play.load_song(args.melody)
-    print(f"已加载 {args.melody}: {song['meta']['total_notes']} 个音符")
+    nch = len(song.get("chords", []))
+    print(f"已加载 {args.melody}: {song['meta']['total_notes']} 个音符, {nch} 个和弦")
     play.play(
         song["notes"], tempo=args.tempo, hold=args.hold,
         countdown=args.countdown, hold_notes=args.hold_notes,
         dry_run=args.dry_run, limit=args.limit,
         method=args.method, extra_info=args.extra_info,
+        chords=song.get("chords", []),
     )
 
 
