@@ -19,6 +19,12 @@ def extract_main(argv=None):
                    help="音高追踪引擎：crepe=深度学习(默认) / autocorr=经典自相关")
     p.add_argument("--model", choices=["full", "tiny"], default="full",
                    help="CREPE 模型：full=精度高 / tiny=速度快")
+    p.add_argument("--device", choices=["auto", "cuda", "cpu"], default="auto",
+                   help="推理设备：auto=有 GPU 用 GPU / cuda=强制 GPU / cpu=强制 CPU")
+    p.add_argument("--decoder", choices=["argmax", "viterbi"], default="argmax",
+                   help="CREPE 解码器：argmax=快(默认) / viterbi=更平滑但慢")
+    p.add_argument("--batch-size", type=int, default=None,
+                   help="CREPE 批大小（默认 GPU=1024 / CPU=2048，显存不足会自动减半）")
     p.add_argument("--sr", type=int, default=None,
                    help="分析采样率（默认按引擎：crepe=16000, autocorr=22050）")
     p.add_argument("--fmin", type=float, default=260.0, help="最低频率 Hz（默认 260，过低会混入低音伴奏）")
@@ -32,6 +38,7 @@ def extract_main(argv=None):
 
     song = extract.extract_melody(
         args.audio, sr=args.sr, engine=args.engine, model=args.model,
+        device=args.device, decoder=args.decoder, batch_size=args.batch_size,
         fmin=args.fmin, fmax=args.fmax, min_duration=args.min_dur,
         merge_gap=args.merge_gap, periodicity_thresh=args.periodicity,
         conf_thresh=args.conf,

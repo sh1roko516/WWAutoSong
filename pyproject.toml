@@ -13,7 +13,16 @@ dependencies = [
 [tool.uv]
 package = false
 
-# 使用清华 PyPI 镜像（本机已配置，海外源在当前环境不可达）
+# 默认源：清华 PyPI 镜像（含 numpy / nvidia-* 等依赖）
 [[tool.uv.index]]
 url = "https://pypi.tuna.tsinghua.edu.cn/simple"
 default = true
+
+# PyTorch 官方 CUDA 13.2 源（仅用于 torch 本体，其余依赖仍走默认源）
+[[tool.uv.index]]
+url = "https://download.pytorch.org/whl/cu132"
+name = "pytorch-cu132"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu132" }

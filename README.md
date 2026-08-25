@@ -46,6 +46,29 @@ uv run python play_melody.py melody.json --dry-run --limit 20
 > 提取依赖 ffmpeg（解码）、numpy（数值）与 torch + torchcrepe（CREPE 深度学习模型，
 > 权重已内置、离线可用）。按键注入用纯标准库 ctypes，无需额外依赖。
 
+### GPU 加速（CUDA）
+
+已配置 torch 使用官方 **CUDA 13.2** 版（`torch==2.13.0+cu132`，来自
+`download.pytorch.org/whl/cu132`），在 NVIDIA GPU 上自动启用 GPU 推理。
+
+```bash
+# 自动：有 GPU 用 GPU，否则退回 CPU
+uv run python extract_melody.py "歌曲.flac"
+
+# 强制 GPU / 强制 CPU
+uv run python extract_melody.py "歌曲.flac" --device cuda
+uv run python extract_melody.py "歌曲.flac" --device cpu
+
+# 更快但略降精度：tiny 模型
+uv run python extract_melody.py "歌曲.flac" --model tiny
+```
+
+本机 RTX 4070 实测：full 模型整曲（225s）CREPE 推理约 8 秒。
+
+> 注意：`uv.lock` 已锁定 CUDA 版 torch，仅适用于有 NVIDIA 驱动 + 显卡的机器。
+> 换到无显卡机器时，可改用 `--engine autocorr`（不依赖 torch）；或重新安装
+> CPU 版 torch（删除 `[tool.uv.sources]` 与 CUDA 索引后再 `uv sync`）。
+
 ## 旋律文件格式（melody.json）
 
 ```json
@@ -62,9 +85,10 @@ uv run python play_melody.py melody.json --dry-run --limit 20
 ## 常用参数
 
 - `extract_melody.py`：`--engine crepe|autocorr` 切换引擎（默认 crepe 深度学习），
-  `--model full|tiny` 选 CREPE 模型（full 精度高 / tiny 快），`--fmin/--fmax` 限定
-  旋律音域，`--periodicity` 调节 CREPE 置信度阈值，`--min-dur` 过滤短噪声，
-  `--conf` 为经典引擎的置信度阈值。
+  `--model full|tiny` 选 CREPE 模型（full 精度高 / tiny 快），`--device auto|cuda|cpu`
+  选推理设备，`--decoder argmax|viterbi` 选解码器（argmax 快，默认 / viterbi 更平滑但慢），
+  `--batch-size` 调批大小（显存不足会自动减半），`--fmin/--fmax` 限定旋律音域，
+  `--periodicity` 调节 CREPE 置信度阈值，`--min-dur` 过滤短噪声，`--conf` 为经典引擎阈值。
 - `play_melody.py`：`--tempo` 倍速、`--countdown` 倒计时、`--hold` 按键时长、
   `--hold-notes` 长音、`--limit` 只播前 N 个、`--dry-run` 只打印。
 

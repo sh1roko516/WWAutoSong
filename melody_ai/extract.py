@@ -158,19 +158,57 @@ def track_pitch_autocorr(x, sr, fmin=260.0, fmax=1000.0, win=2048, hop=512,
 # --------------------------------------------------------------------------- #
 # 引擎二：CREPE 深度学习（默认）
 # --------------------------------------------------------------------------- #
+def _resolve_device(device, torch):
+    """把 auto/cuda/cpu 解析为实际设备，并校验 CUDA 可用性。"""
+    if device == "auto":
+        return "cuda" if torch.cuda.is_available() else "cpu"
+    if device == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError(
+            "未检测到可用的 CUDA GPU（torch.cuda.is_available() 为 False），"
+            "请改用 --device cpu")
+    return device
+
+
 def track_pitch_crepe(x, sr, fmin=260.0, fmax=1000.0, hop_ms=10.0,
-                      periodicity_thresh=0.5, model="full", batch_size=2048):
-    """用 CREPE 深度网络估计逐帧基频，返回 (f0, voiced)。"""
+                      periodicity_thresh=0.5, model="full", batch_size=None,
+                      device="auto", decoder="argmax"):
+    """用 CREPE 深度网络估计逐帧基频，返回 (f0, voiced)。
+
+    decoder: argmax（GPU 向量化，快，默认）/ viterbi（更平滑但 CPU 逐帧、慢）。
+    """
     import torch
     import torchcrepe
+
+    device = _resolve_device(device, torch)
+    if device == "cuda":
+        print(f"[GPU] 使用 {torch.cuda.get_device_name(0)}", flush=True)
+        if batch_size is None:
+            batch_size = 1024
+    else:
+        print("[CPU] 未使用 GPU，使用 CPU 推理", flush=True)
+        if batch_size is None:
+            batch_size = 2048
+
+    decoder_fn = (torchcrepe.decode.viterbi if decoder == "viterbi"
+                  else torchcrepe.decode.argmax)
 
     hop = max(1, int(round(sr * hop_ms / 1000.0)))
     audio = torch.from_numpy(np.ascontiguousarray(x, dtype=np.float32)).unsqueeze(0)
     with torch.no_grad():
-        f0, periodicity = torchcrepe.predict(
-            audio, sr, hop_length=hop, fmin=fmin, fmax=fmax, model=model,
-            batch_size=batch_size, device="cpu", return_periodicity=True,
-        )
+        while True:      # 显存不足时自动减半批大小重试
+            try:
+                f0, periodicity = torchcrepe.predict(
+                    audio, sr, hop_length=hop, fmin=fmin, fmax=fmax, model=model,
+                    batch_size=batch_size, device=device, return_periodicity=True,
+                    decoder=decoder_fn,
+                )
+                break
+            except torch.cuda.OutOfMemoryError:
+                if device != "cuda" or batch_size <= 64:
+                    raise
+                batch_size = max(64, batch_size // 2)
+                torch.cuda.empty_cache()
+                print(f"[GPU] 显存不足，批大小降为 {batch_size} 重试", flush=True)
     f0 = f0.detach().cpu().numpy().reshape(-1).astype(np.float64)
     periodicity = periodicity.detach().cpu().numpy().reshape(-1).astype(np.float64)
     voiced = (periodicity > periodicity_thresh) & (f0 > fmin)
@@ -235,12 +273,14 @@ def _snap_and_build(f0, voiced, sr, hop, min_duration, merge_gap):
 def extract_notes(x, sr, engine="crepe", fmin=260.0, fmax=1000.0,
                   win=2048, hop=512, hop_ms=10.0, min_duration=0.06,
                   merge_gap=0.12, conf_thresh=0.6, periodicity_thresh=0.5,
-                  smooth=5, model="full", batch_size=2048):
+                  smooth=5, model="full", batch_size=None, device="auto",
+                  decoder="argmax"):
     """从采样数组提取音符序列（engine: crepe | autocorr）。"""
     if engine == "crepe":
         hop = max(1, int(round(sr * hop_ms / 1000.0)))
         f0, voiced = track_pitch_crepe(
-            x, sr, fmin, fmax, hop_ms, periodicity_thresh, model, batch_size)
+            x, sr, fmin, fmax, hop_ms, periodicity_thresh, model,
+            batch_size, device, decoder)
     else:
         f0, voiced = track_pitch_autocorr(
             x, sr, fmin, fmax, win, hop, conf_thresh, smooth)
@@ -250,7 +290,8 @@ def extract_notes(x, sr, engine="crepe", fmin=260.0, fmax=1000.0,
 def extract_melody(audio_path, sr=None, engine="crepe", fmin=260.0, fmax=1000.0,
                    win=2048, hop=512, hop_ms=10.0, min_duration=0.06,
                    merge_gap=0.12, conf_thresh=0.6, periodicity_thresh=0.5,
-                   smooth=5, model="full", batch_size=2048):
+                   smooth=5, model="full", batch_size=None, device="auto",
+                   decoder="argmax"):
     """完整提取流程，返回可直接 JSON 序列化的字典。"""
     if sr is None:
         sr = CREPE_SR if engine == "crepe" else CLASSIC_SR
@@ -264,7 +305,8 @@ def extract_melody(audio_path, sr=None, engine="crepe", fmin=260.0, fmax=1000.0,
             win=win, hop=hop, hop_ms=hop_ms, min_duration=min_duration,
             merge_gap=merge_gap, conf_thresh=conf_thresh,
             periodicity_thresh=periodicity_thresh,
-            smooth=smooth, model=model, batch_size=batch_size,
+            smooth=smooth, model=model, batch_size=batch_size, device=device,
+            decoder=decoder,
         )
         duration = round(len(x) / sr, 3)
     finally:
