@@ -15,23 +15,34 @@ def extract_main(argv=None):
     )
     p.add_argument("audio", help="输入音频文件（flac/mp3/wav 等 ffmpeg 支持的格式）")
     p.add_argument("-o", "--output", default="melody.json", help="输出 JSON 路径")
-    p.add_argument("--sr", type=int, default=22050, help="分析采样率（默认 22050）")
+    p.add_argument("--engine", choices=["crepe", "autocorr"], default="crepe",
+                   help="音高追踪引擎：crepe=深度学习(默认) / autocorr=经典自相关")
+    p.add_argument("--model", choices=["full", "tiny"], default="full",
+                   help="CREPE 模型：full=精度高 / tiny=速度快")
+    p.add_argument("--sr", type=int, default=None,
+                   help="分析采样率（默认按引擎：crepe=16000, autocorr=22050）")
     p.add_argument("--fmin", type=float, default=260.0, help="最低频率 Hz（默认 260，过低会混入低音伴奏）")
     p.add_argument("--fmax", type=float, default=1000.0, help="最高频率 Hz（默认 1000）")
     p.add_argument("--min-dur", type=float, default=0.06, help="最短音符时长秒（默认 0.06）")
-    p.add_argument("--conf", type=float, default=0.6, help="基频置信度阈值 0~1（默认 0.6）")
+    p.add_argument("--merge-gap", type=float, default=0.12,
+                   help="同音间隙合并阈值秒（默认 0.12，把短暂静音切开的持续音合并）")
+    p.add_argument("--periodicity", type=float, default=0.5, help="CREPE 置信度阈值 0~1（默认 0.5）")
+    p.add_argument("--conf", type=float, default=0.6, help="自相关置信度阈值 0~1（仅 autocorr）")
     args = p.parse_args(argv)
 
     song = extract.extract_melody(
-        args.audio, sr=args.sr, fmin=args.fmin, fmax=args.fmax,
-        min_duration=args.min_dur, conf_thresh=args.conf,
+        args.audio, sr=args.sr, engine=args.engine, model=args.model,
+        fmin=args.fmin, fmax=args.fmax, min_duration=args.min_dur,
+        merge_gap=args.merge_gap, periodicity_thresh=args.periodicity,
+        conf_thresh=args.conf,
     )
     with open(args.output, "w", encoding="utf-8") as f:
         json.dump(song, f, ensure_ascii=False, indent=2)
 
     meta = song["meta"]
     counts = meta["note_counts"]
-    print(f"提取完成 -> {args.output}")
+    print(f"提取完成 -> {args.output}  (引擎: {meta['engine']}"
+          + (f"/{meta['model']}" if meta["model"] else "") + ")")
     print(f"  音符总数: {meta['total_notes']}  时长: {meta['duration_seconds']}s")
     print(f"  低音: {counts['low']}  中音: {counts['mid']}  高音: {counts['high']}")
 

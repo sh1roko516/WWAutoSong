@@ -6,6 +6,8 @@ readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "numpy>=2.0",
+    "torch>=2.13.0",
+    "torchcrepe>=0.0.24",
 ]
 
 [tool.uv]

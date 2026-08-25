@@ -1,13 +1,9 @@
-"""从音频中自动提取旋律：音高追踪 -> 量化为 3 音域 x 7 音 -> 音符序列。
+"""从音频中自动提取旋律：机器学习音高追踪 -> 量化为 3 音域 x 7 音 -> 音符序列。
 
-算法说明
---------
-1. 用 ffmpeg 把任意音频解码为单声道 16-bit PCM，再用标准库 wave 读成浮点采样。
-2. 分帧（加汉宁窗），对每帧做基于 FFT 的归一化自相关来估计基频 f0
-   （等价于频域自相关，比逐样本自相关快得多，属于经典的自动音高追踪）。
-3. 用置信度 + 能量门控剔除无声帧，局部中值滤波去毛刺，再做八度纠错。
-4. 把 f0 量化为最近的 C 大调目标音（低音 C3~B3 / 中音 C4~B4 / 高音 C5~B5），
-   合并相邻同音帧，得到带起止时间的音符序列。
+默认使用 CREPE（深度卷积网络的单声部音高追踪，模型权重内置、离线可跑），
+备选经典的自相关法。两种引擎都先做旋律频段带通滤波，再把逐帧基频量化为
+最近的 C 大调目标音（低音 C3~B3 / 中音 C4~B4 / 高音 C5~B5），
+最后合并相邻同音帧得到带起止时间的音符序列。
 """
 
 from __future__ import annotations
@@ -29,8 +25,14 @@ from .notes import (
 
 FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
 
+CREPE_SR = 16000      # CREPE 模型的训练采样率
+CLASSIC_SR = 22050    # 经典引擎采样率
 
-def decode_to_wav(src: str, sr: int = 22050) -> str:
+
+# --------------------------------------------------------------------------- #
+# 解码
+# --------------------------------------------------------------------------- #
+def decode_to_wav(src: str, sr: int = CREPE_SR) -> str:
     """用 ffmpeg 把任意音频解码为单声道 16-bit PCM WAV，返回临时文件路径。"""
     fd, tmp = tempfile.mkstemp(suffix=".wav", prefix="melody_")
     os.close(fd)
@@ -57,6 +59,9 @@ def read_wav_mono(path: str):
     return x, sr
 
 
+# --------------------------------------------------------------------------- #
+# 频域带通
+# --------------------------------------------------------------------------- #
 def bandpass(x: np.ndarray, sr: int, low: float, high: float) -> np.ndarray:
     """频域软带通：突出 [low, high] 的旋律频段，抑制低音/打击乐与高频噪声。
 
@@ -79,6 +84,9 @@ def bandpass(x: np.ndarray, sr: int, low: float, high: float) -> np.ndarray:
     return np.fft.irfft(X * mask, n=len(x))
 
 
+# --------------------------------------------------------------------------- #
+# 引擎一：经典自相关（备用）
+# --------------------------------------------------------------------------- #
 def _frame_f0(frame: np.ndarray, sr: int, fmin: float, fmax: float):
     """归一化自相关（FFT 法）估计单帧基频，返回 (f0, 置信度)。"""
     x = frame - frame.mean()
@@ -109,9 +117,9 @@ def _frame_f0(frame: np.ndarray, sr: int, fmin: float, fmax: float):
     return f0, conf
 
 
-def track_pitch(x, sr, fmin=260.0, fmax=1000.0, win=2048, hop=512,
-                conf_thresh=0.6, smooth=5):
-    """分帧追踪基频，返回 (f0, voiced)（voiced 为布尔掩码）。"""
+def track_pitch_autocorr(x, sr, fmin=260.0, fmax=1000.0, win=2048, hop=512,
+                         conf_thresh=0.6, smooth=5):
+    """经典自相关分帧追踪基频，返回 (f0, voiced)。"""
     n = len(x)
     if n < win:
         raise ValueError("音频过短，无法提取旋律")
@@ -127,12 +135,10 @@ def track_pitch(x, sr, fmin=260.0, fmax=1000.0, win=2048, hop=512,
         rms[i] = float(np.sqrt(np.mean(fr * fr)))
         f0[i], conf[i] = _frame_f0(fr, sr, fmin, fmax)
 
-    # 能量门限：以非静音帧的低分位作为底噪参考
     nonzero = rms[rms > 1e-6]
     rms_thresh = max(1e-4, float(np.percentile(nonzero, 15))) if nonzero.size else 1e-4
     voiced = (conf > conf_thresh) & (rms > rms_thresh)
 
-    # 局部中值 + 八度纠错
     k = smooth // 2
     for i in range(nframes):
         lo, hi = max(0, i - k), min(nframes, i + k + 1)
@@ -149,27 +155,71 @@ def track_pitch(x, sr, fmin=260.0, fmax=1000.0, win=2048, hop=512,
     return f0, voiced
 
 
-def extract_notes(x, sr, fmin=260.0, fmax=1000.0, win=2048, hop=512,
-                  min_duration=0.06, conf_thresh=0.6, smooth=5):
-    """从采样数组提取音符序列（列表字典）。"""
-    f0, voiced = track_pitch(x, sr, fmin, fmax, win, hop, conf_thresh, smooth)
-    nframes = len(f0)
+# --------------------------------------------------------------------------- #
+# 引擎二：CREPE 深度学习（默认）
+# --------------------------------------------------------------------------- #
+def track_pitch_crepe(x, sr, fmin=260.0, fmax=1000.0, hop_ms=10.0,
+                      periodicity_thresh=0.5, model="full", batch_size=2048):
+    """用 CREPE 深度网络估计逐帧基频，返回 (f0, voiced)。"""
+    import torch
+    import torchcrepe
 
-    snapped_midi = np.full(nframes, -1, dtype=np.int32)
-    for i in range(nframes):
+    hop = max(1, int(round(sr * hop_ms / 1000.0)))
+    audio = torch.from_numpy(np.ascontiguousarray(x, dtype=np.float32)).unsqueeze(0)
+    with torch.no_grad():
+        f0, periodicity = torchcrepe.predict(
+            audio, sr, hop_length=hop, fmin=fmin, fmax=fmax, model=model,
+            batch_size=batch_size, device="cpu", return_periodicity=True,
+        )
+    f0 = f0.detach().cpu().numpy().reshape(-1).astype(np.float64)
+    periodicity = periodicity.detach().cpu().numpy().reshape(-1).astype(np.float64)
+    voiced = (periodicity > periodicity_thresh) & (f0 > fmin)
+    return f0, voiced
+
+
+# --------------------------------------------------------------------------- #
+# 量化 + 建音符
+# --------------------------------------------------------------------------- #
+def _merge_gaps(notes, merge_gap):
+    """合并被短暂静音切开的同音音符（间隙 <= merge_gap 时视为一个持续音）。"""
+    out = []
+    for n in notes:
+        if out and out[-1]["midi"] == n["midi"]:
+            prev = out[-1]
+            prev_end = prev["start"] + prev["duration"]
+            if n["start"] - prev_end <= merge_gap:
+                prev["duration"] = round(n["start"] + n["duration"] - prev["start"], 4)
+                continue
+        out.append(n)
+    return out
+
+
+def _snap_and_build(f0, voiced, sr, hop, min_duration, merge_gap):
+    """把逐帧基频量化为最近目标音，合并相邻同音帧得到音符序列。"""
+    n = len(f0)
+    snapped = np.full(n, -1, dtype=np.int32)
+    for i in range(n):
         if voiced[i] and f0[i] > 0:
-            snapped_midi[i] = snap_midi(freq_to_midi(f0[i]))["midi"]
+            snapped[i] = snap_midi(freq_to_midi(float(f0[i])))["midi"]
 
-    # 合并相邻同音帧
+    # 3 帧窗口中值平滑，消除量化边界抖动
+    smoothed = snapped.copy()
+    for i in range(n):
+        lo, hi = max(0, i - 1), min(n, i + 2)
+        seg = snapped[lo:hi]
+        valid = seg[seg >= 0]
+        if valid.size:
+            smoothed[i] = int(np.median(valid))
+
     notes = []
     i = 0
-    while i < nframes:
-        midi = int(snapped_midi[i])
+    while i < n:
+        midi = int(smoothed[i])
         if midi < 0:
             i += 1
             continue
         j = i
-        while j < nframes and snapped_midi[j] == midi:
+        while j < n and smoothed[j] == midi:
             j += 1
         start = i * hop / sr
         duration = (j - i) * hop / sr
@@ -179,18 +229,43 @@ def extract_notes(x, sr, fmin=260.0, fmax=1000.0, win=2048, hop=512,
             info["duration"] = round(duration, 4)
             notes.append(info)
         i = j
-    return notes
+    return _merge_gaps(notes, merge_gap)
 
 
-def extract_melody(audio_path, sr=22050, fmin=260.0, fmax=1000.0,
-                   min_duration=0.06, conf_thresh=0.6, smooth=5):
+def extract_notes(x, sr, engine="crepe", fmin=260.0, fmax=1000.0,
+                  win=2048, hop=512, hop_ms=10.0, min_duration=0.06,
+                  merge_gap=0.12, conf_thresh=0.6, periodicity_thresh=0.5,
+                  smooth=5, model="full", batch_size=2048):
+    """从采样数组提取音符序列（engine: crepe | autocorr）。"""
+    if engine == "crepe":
+        hop = max(1, int(round(sr * hop_ms / 1000.0)))
+        f0, voiced = track_pitch_crepe(
+            x, sr, fmin, fmax, hop_ms, periodicity_thresh, model, batch_size)
+    else:
+        f0, voiced = track_pitch_autocorr(
+            x, sr, fmin, fmax, win, hop, conf_thresh, smooth)
+    return _snap_and_build(f0, voiced, sr, hop, min_duration, merge_gap)
+
+
+def extract_melody(audio_path, sr=None, engine="crepe", fmin=260.0, fmax=1000.0,
+                   win=2048, hop=512, hop_ms=10.0, min_duration=0.06,
+                   merge_gap=0.12, conf_thresh=0.6, periodicity_thresh=0.5,
+                   smooth=5, model="full", batch_size=2048):
     """完整提取流程，返回可直接 JSON 序列化的字典。"""
+    if sr is None:
+        sr = CREPE_SR if engine == "crepe" else CLASSIC_SR
+
     wav = decode_to_wav(audio_path, sr)
     try:
         x, sr = read_wav_mono(wav)
         x = bandpass(x, sr, fmin, fmax)      # 旋律频段带通，突出主旋律
-        notes = extract_notes(x, sr, fmin, fmax, min_duration=min_duration,
-                              conf_thresh=conf_thresh, smooth=smooth)
+        notes = extract_notes(
+            x, sr, engine=engine, fmin=fmin, fmax=fmax,
+            win=win, hop=hop, hop_ms=hop_ms, min_duration=min_duration,
+            merge_gap=merge_gap, conf_thresh=conf_thresh,
+            periodicity_thresh=periodicity_thresh,
+            smooth=smooth, model=model, batch_size=batch_size,
+        )
         duration = round(len(x) / sr, 3)
     finally:
         try:
@@ -209,6 +284,8 @@ def extract_melody(audio_path, sr=22050, fmin=260.0, fmax=1000.0,
             "duration_seconds": duration,
             "total_notes": len(notes),
             "note_counts": counts,
+            "engine": engine,
+            "model": model if engine == "crepe" else None,
             "fmin": fmin,
             "fmax": fmax,
             "min_duration": min_duration,

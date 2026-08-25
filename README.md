@@ -18,7 +18,7 @@ AI 提取一首歌曲的旋律，按「低音 / 中音 / 高音」三个音域�
 ```
 melody_ai/
   notes.py     # 音符 <-> 按键映射
-  extract.py   # 旋律提取（FFT 自相关音高追踪 + 量化）
+  extract.py   # 旋律提取（CREPE 深度学习音高追踪 + 量化）
   play.py      # 按键注入（Windows ctypes SendInput）
   cli.py       # 命令行入口
 extract_melody.py   # 提取入口
@@ -43,8 +43,8 @@ uv run python play_melody.py melody.json
 uv run python play_melody.py melody.json --dry-run --limit 20
 ```
 
-> 提取依赖 ffmpeg（用于解码 flac/mp3 等格式）与 numpy（数值/FFT）。
-> 按键注入用纯标准库 ctypes，无需额外依赖。
+> 提取依赖 ffmpeg（解码）、numpy（数值）与 torch + torchcrepe（CREPE 深度学习模型，
+> 权重已内置、离线可用）。按键注入用纯标准库 ctypes，无需额外依赖。
 
 ## 旋律文件格式（melody.json）
 
@@ -61,20 +61,21 @@ uv run python play_melody.py melody.json --dry-run --limit 20
 
 ## 常用参数
 
-- `extract_melody.py`：`--fmin/--fmax` 限定旋律音域，`--min-dur` 过滤短噪声，
-  `--conf` 调节置信度阈值。
+- `extract_melody.py`：`--engine crepe|autocorr` 切换引擎（默认 crepe 深度学习），
+  `--model full|tiny` 选 CREPE 模型（full 精度高 / tiny 快），`--fmin/--fmax` 限定
+  旋律音域，`--periodicity` 调节 CREPE 置信度阈值，`--min-dur` 过滤短噪声，
+  `--conf` 为经典引擎的置信度阈值。
 - `play_melody.py`：`--tempo` 倍速、`--countdown` 倒计时、`--hold` 按键时长、
   `--hold-notes` 长音、`--limit` 只播前 N 个、`--dry-run` 只打印。
 
 ## 说明与限制
 
-- 提取流程：**频域带通滤波（突出 260~1000Hz 旋律频段，抑制低音伴奏与打击乐）
-  → 基于 FFT 的归一化自相关音高追踪 → 中值滤波 + 八度纠错 → 量化**。
-  对人声 + 伴奏的完整歌曲，结果是「主旋律的自动近似」，不一定 100% 等于人声旋律；
-  主旋律偏低时调小 `--fmin`，偏高时调大 `--fmin`/`--fmax`（本例歌曲低音伴奏很强，
-  默认 260Hz 能滤掉低音泛音、突出 C4 以上的主旋律）。
-- 若要接更强的神经网络模型（如 CREPE / basic-pitch），可在 `extract.py` 的
-  `track_pitch` 处替换为模型推理，量化与输出格式保持不变。
+- 提取流程（默认）：**频域带通滤波（260~1000Hz 旋律频段，抑制低音/打击乐）
+  → CREPE 深度卷积网络逐帧估计基频 → 置信度门控 → 量化到 C 大调目标音**。
+  CREPE 是端到端训练的神经网络音高追踪器，对音色/泛音稳健、几乎无误八度，
+  比经典自相关法准得多；但仍是「单声部」追踪，对完整混音得到的是主旋律的
+  高精度近似（不保证等于人声）。主旋律偏低时调小 `--fmin`，偏高时调大 `--fmax`。
+- 经典自相关引擎（`--engine autocorr`）作为无 torch 环境的备选，精度较低。
 - 按键注入目前仅支持 Windows；`--dry-run` 可在任意平台安全预览。
 
 ## 按键注入故障排查
