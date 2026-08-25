@@ -3,16 +3,23 @@ name = "melody-ai"
 version = "0.1.0"
 description = "AI 提取歌曲旋律（低/中/高音域，各 7 个音）并映射到键盘按键自动弹奏"
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.11"
 dependencies = [
+    "basic-pitch>=0.4.0",
     "demucs>=4.0.1",
-    "numpy>=2.0",
+    "numpy<2.0",
+    "setuptools<81",
+    "tensorflow==2.14.0",
+    "tensorflow-intel==2.14.0; sys_platform == 'win32'",
     "torch>=2.13.0",
     "torchcrepe>=0.0.24",
 ]
 
 [tool.uv]
 package = false
+required-environments = [
+    "python_version == '3.11' and sys_platform == 'win32' and platform_machine == 'AMD64'",
+]
 
 # 默认源：清华 PyPI 镜像（含 numpy / nvidia-* 等依赖）
 [[tool.uv.index]]

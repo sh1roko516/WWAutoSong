@@ -102,12 +102,12 @@ uv run python extract_melody.py "歌曲.flac" --model tiny
 
 ## 常用参数
 
-- `extract_melody.py`：`--engine crepe|autocorr` 切换引擎（默认 crepe 深度学习），
+- `extract_melody.py`：`--engine basicpitch|crepe|autocorr` 切换引擎（默认 basicpitch
+  = Spotify 音频转 MIDI 成熟方案），`--onset/--frame` 调 basic-pitch 阈值，
   `--model full|tiny` 选 CREPE 模型，`--device auto|cuda|cpu` 选推理设备，
-  `--decoder argmax|viterbi` 选解码器，`--batch-size` 调批大小（显存不足自动减半），
   `--no-separate` 关闭人声分离，`--separate-model htdemucs|htdemucs_ft` 选分离模型，
   `--no-chords` 关闭和弦伴奏，`--chord-hop` 和弦估计间隔，`--fmin/--fmax` 限定音域，
-  `--periodicity` 调节 CREPE 置信度阈值，`--min-dur` 过滤碎音，`--conf` 为经典引擎阈值。
+  `--min-dur` 过滤碎音。
 - `play_melody.py`：`--tempo` 倍速、`--countdown` 倒计时、`--hold` 按键时长、
   `--hold-notes` 长音、`--limit` 只播前 N 个、`--dry-run` 只打印。
 - `preview_melody.py`：`--wave piano|sine|triangle|square` 选音色、`--tempo` 倍速、
@@ -115,15 +115,14 @@ uv run python extract_melody.py "歌曲.flac" --model tiny
 
 ## 说明与限制
 
-- 提取流程（默认）：**Demucs 人声分离（鼓/贝斯/其他/人声四轨，取人声）
-  → 频域带通 → CREPE 深度网络逐帧估计基频 → 重度平滑得到音高曲线
-  → RDP 曲线简化（音符放在曲线转折点）→ 量化到 C 大调目标音**。
-  即把旋律当成一条曲线，只在曲线的"骨架顶点/转折点"落音符，得到稀疏而可辨识的
-  旋律；`--prominence`（默认 2.0 半音）控制转折点密度，越小音符越多越碎。
+- 提取流程（默认）：**Demucs 人声分离 → Spotify Basic Pitch 音频转 MIDI**
+  （直接输出音符的起始/结束/音高，无需手搓后处理）→ 量化到 C 大调目标音。
+  basic-pitch 是成熟的音频转 MIDI 方案，比逐帧音高追踪 + 手工后处理更干净。
+- 备选引擎：`--engine crepe`（深度学习音高追踪 + 轮廓法，需 torch）、
+  `--engine autocorr`（经典自相关，最轻）。
 - 和弦伴奏由 chroma 模板匹配估计（量化到 C 大调低音区），属于粗略近似，
   如需纯旋律可用 `--no-chords`。
 - 歌曲若非 C 大调，旋律与和弦都会量化到 C 大调（轮廓保留、绝对音高有整体偏移）。
-- 经典自相关引擎（`--engine autocorr`）作为无 torch 环境的备选，精度较低。
 - 按键注入目前仅支持 Windows；`--dry-run` 可在任意平台安全预览。
 
 ## 按键注入故障排查

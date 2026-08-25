@@ -415,15 +415,56 @@ def _estimate_chords(audio_path, hop_time=0.5):
     return out
 
 
-def extract_melody(audio_path, sr=None, engine="crepe", fmin=260.0, fmax=1000.0,
-                   win=2048, hop=512, hop_ms=10.0, min_duration=0.10,
-                   merge_gap=0.15, conf_thresh=0.6, periodicity_thresh=0.5,
-                   smooth=5, smooth_frames=5, min_prominence=2.0,
-                   model="full", batch_size=None,
-                   device="auto", decoder="argmax", separate=True,
-                   separate_model="htdemucs", shifts=1, chords=True,
-                   chord_hop=2.0):
-    """完整提取流程，返回可直接 JSON 序列化的字典。"""
+def _extract_basicpitch(audio_path, separate=True, separate_model="htdemucs",
+                        device="auto", shifts=1, fmin=260.0, fmax=1000.0,
+                        min_duration=0.10, onset_threshold=0.5, frame_threshold=0.3):
+    """用 Spotify Basic Pitch（成熟的音频转 MIDI 方案）提取音符事件。"""
+    from basic_pitch.inference import predict
+
+    wav_path = audio_path
+    tmp = None
+    if separate:
+        from . import synth
+        from .separate import separate_vocals
+        vocals, vsr = separate_vocals(audio_path, separate_model, device=device,
+                                      shifts=shifts, sr_out=22050)
+        fd, tmp = tempfile.mkstemp(suffix=".wav", prefix="bp_vocals_")
+        os.close(fd)
+        synth.write_wav(tmp, vocals, vsr)
+        wav_path = tmp
+    try:
+        _, _, note_events = predict(
+            wav_path,
+            onset_threshold=onset_threshold,
+            frame_threshold=frame_threshold,
+            minimum_note_length=max(30.0, min_duration * 1000.0),
+            minimum_frequency=fmin,
+            maximum_frequency=fmax,
+        )
+    finally:
+        if tmp:
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+
+    notes = []
+    for start, end, pitch, amp, bends in note_events:
+        info = snap_midi(float(pitch))
+        info["start"] = round(start, 4)
+        info["duration"] = round(max(min_duration, end - start), 4)
+        notes.append(info)
+    notes.sort(key=lambda n: n["start"])
+    return notes
+
+
+def _extract_contour(audio_path, sr=None, engine="crepe", fmin=260.0, fmax=1000.0,
+                     win=2048, hop=512, hop_ms=10.0, min_duration=0.10,
+                     merge_gap=0.15, conf_thresh=0.6, periodicity_thresh=0.5,
+                     smooth=5, smooth_frames=5, min_prominence=2.0,
+                     model="full", batch_size=None, device="auto", decoder="argmax",
+                     separate=True, separate_model="htdemucs", shifts=1):
+    """CREPE/自相关 轮廓法提取，返回 (notes, duration, sr)。"""
     if sr is None:
         sr = CREPE_SR if engine == "crepe" else CLASSIC_SR
 
@@ -437,7 +478,7 @@ def extract_melody(audio_path, sr=None, engine="crepe", fmin=260.0, fmax=1000.0,
             wav = decode_to_wav(audio_path, sr)
             x, sr = read_wav_mono(wav)
 
-        x = bandpass(x, sr, fmin, fmax)      # 旋律频段带通，突出主旋律
+        x = bandpass(x, sr, fmin, fmax)
         notes = extract_notes(
             x, sr, engine=engine, fmin=fmin, fmax=fmax,
             win=win, hop=hop, hop_ms=hop_ms, min_duration=min_duration,
@@ -448,13 +489,49 @@ def extract_melody(audio_path, sr=None, engine="crepe", fmin=260.0, fmax=1000.0,
             batch_size=batch_size, device=device, decoder=decoder,
         )
         duration = round(len(x) / sr, 3)
-        chord_list = _estimate_chords(audio_path, chord_hop) if chords else []
     finally:
         if wav:
             try:
                 os.remove(wav)
             except OSError:
                 pass
+    return notes, duration, sr
+
+
+def extract_melody(audio_path, sr=None, engine="basicpitch", fmin=260.0, fmax=1000.0,
+                   win=2048, hop=512, hop_ms=10.0, min_duration=0.10,
+                   merge_gap=0.15, conf_thresh=0.6, periodicity_thresh=0.5,
+                   smooth=5, smooth_frames=5, min_prominence=2.0,
+                   model="full", batch_size=None, device="auto", decoder="argmax",
+                   separate=True, separate_model="htdemucs", shifts=1, chords=True,
+                   chord_hop=2.0, onset_threshold=0.5, frame_threshold=0.3):
+    """完整提取流程，返回可直接 JSON 序列化的字典。
+
+    engine: basicpitch（默认，Spotify 音频转 MIDI）/ crepe / autocorr。
+    """
+    if engine == "basicpitch":
+        notes = _extract_basicpitch(
+            audio_path, separate=separate, separate_model=separate_model,
+            device=device, shifts=shifts, fmin=fmin, fmax=fmax,
+            min_duration=min_duration, onset_threshold=onset_threshold,
+            frame_threshold=frame_threshold)
+        try:
+            import librosa
+            duration = round(float(librosa.get_duration(filename=audio_path)), 3)
+        except Exception:
+            duration = 0.0
+        sr = 22050
+    else:
+        notes, duration, sr = _extract_contour(
+            audio_path, sr=sr, engine=engine, fmin=fmin, fmax=fmax,
+            win=win, hop=hop, hop_ms=hop_ms, min_duration=min_duration,
+            merge_gap=merge_gap, conf_thresh=conf_thresh,
+            periodicity_thresh=periodicity_thresh, smooth=smooth,
+            smooth_frames=smooth_frames, min_prominence=min_prominence,
+            model=model, batch_size=batch_size, device=device, decoder=decoder,
+            separate=separate, separate_model=separate_model, shifts=shifts)
+
+    chord_list = _estimate_chords(audio_path, chord_hop) if chords else []
 
     counts = {r: 0 for r in REGISTERS}
     for n in notes:
@@ -468,9 +545,10 @@ def extract_melody(audio_path, sr=None, engine="crepe", fmin=260.0, fmax=1000.0,
             "total_notes": len(notes),
             "note_counts": counts,
             "engine": engine,
-            "model": model if engine == "crepe" else None,
-            "separated": bool(separate and engine == "crepe"),
-            "separate_model": separate_model if (separate and engine == "crepe") else None,
+            "model": ("basic-pitch" if engine == "basicpitch"
+                      else (model if engine == "crepe" else None)),
+            "separated": bool(separate),
+            "separate_model": separate_model if separate else None,
             "fmin": fmin,
             "fmax": fmax,
             "min_duration": min_duration,

@@ -15,8 +15,8 @@ def extract_main(argv=None):
     )
     p.add_argument("audio", help="输入音频文件（flac/mp3/wav 等 ffmpeg 支持的格式）")
     p.add_argument("-o", "--output", default="melody.json", help="输出 JSON 路径")
-    p.add_argument("--engine", choices=["crepe", "autocorr"], default="crepe",
-                   help="音高追踪引擎：crepe=深度学习(默认) / autocorr=经典自相关")
+    p.add_argument("--engine", choices=["basicpitch", "crepe", "autocorr"], default="basicpitch",
+                   help="提取引擎：basicpitch=Spotify 音频转MIDI(默认) / crepe=深度学习 / autocorr=经典自相关")
     p.add_argument("--model", choices=["full", "tiny"], default="full",
                    help="CREPE 模型：full=精度高 / tiny=速度快")
     p.add_argument("--device", choices=["auto", "cuda", "cpu"], default="auto",
@@ -41,6 +41,10 @@ def extract_main(argv=None):
     p.add_argument("--shifts", type=int, default=1, help="分离 shift-trick 次数（默认 1，越大越稳但更慢）")
     p.add_argument("--prominence", type=float, default=2.0,
                    help="转折点最小音高差（半音，默认 2.0；越小音符越多越碎）")
+    p.add_argument("--onset", type=float, default=0.5,
+                   help="basic-pitch 音符起始阈值 0~1（默认 0.5；越小音符越多）")
+    p.add_argument("--frame", type=float, default=0.3,
+                   help="basic-pitch 帧阈值 0~1（默认 0.3）")
     p.add_argument("--no-chords", action="store_true", help="不估计和弦伴奏（只输出旋律）")
     p.add_argument("--chord-hop", type=float, default=2.0, help="和弦估计时间间隔秒（默认 2.0）")
     args = p.parse_args(argv)
@@ -53,6 +57,7 @@ def extract_main(argv=None):
         conf_thresh=args.conf, min_prominence=args.prominence,
         separate=not args.no_separate, separate_model=args.separate_model,
         shifts=args.shifts, chords=not args.no_chords, chord_hop=args.chord_hop,
+        onset_threshold=args.onset, frame_threshold=args.frame,
     )
     with open(args.output, "w", encoding="utf-8") as f:
         json.dump(song, f, ensure_ascii=False, indent=2)
