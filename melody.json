@@ -3,11 +3,11 @@
     "source": "鸣潮先约电台,jixwang,Tarokiki - 远航星的告别.flac",
     "sample_rate": 22050,
     "duration_seconds": 225.0,
-    "total_notes": 1051,
+    "total_notes": 714,
     "note_counts": {
       "low": 0,
-      "mid": 819,
-      "high": 232
+      "mid": 529,
+      "high": 185
     },
     "engine": "basicpitch",
     "model": "basic-pitch",
@@ -59,31 +59,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 0.7198,
-      "duration": 0.4063
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 1.1262,
-      "duration": 0.1741
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 1.3003,
-      "duration": 0.2438
+      "duration": 0.8243
     },
     {
       "register": "mid",
@@ -95,19 +71,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 1.7995,
-      "duration": 0.2219
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 2.0214,
-      "duration": 0.1625
+      "duration": 0.3844
     },
     {
       "register": "mid",
@@ -119,67 +83,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 2.4974,
-      "duration": 0.2438
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 2.7412,
-      "duration": 0.209
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 2.9502,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 3.0663,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 3.194,
-      "duration": 0.1625
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 3.3566,
-      "duration": 0.1625
+      "duration": 1.0217
     },
     {
       "register": "mid",
@@ -203,19 +107,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 3.612,
-      "duration": 0.1741
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 3.879,
-      "duration": 0.1638
+      "duration": 0.4308
     },
     {
       "register": "high",
@@ -275,19 +167,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 4.6466,
-      "duration": 0.1858
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 4.8323,
-      "duration": 0.5341
+      "duration": 0.7198
     },
     {
       "register": "high",
@@ -371,43 +251,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 7.5736,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 7.7129,
-      "duration": 0.209
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 7.9219,
-      "duration": 0.3148
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 8.2366,
-      "duration": 0.476
+      "duration": 1.139
     },
     {
       "register": "high",
@@ -443,115 +287,7 @@
       "freq": 783.991,
       "key": "T",
       "start": 10.0258,
-      "duration": 0.2206
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 79,
-      "note": "G5",
-      "freq": 783.991,
-      "key": "T",
-      "start": 10.2464,
-      "duration": 0.1161
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 79,
-      "note": "G5",
-      "freq": 783.991,
-      "key": "T",
-      "start": 10.3625,
-      "duration": 0.1393
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 79,
-      "note": "G5",
-      "freq": 783.991,
-      "key": "T",
-      "start": 10.5483,
-      "duration": 0.1741
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 79,
-      "note": "G5",
-      "freq": 783.991,
-      "key": "T",
-      "start": 10.7224,
-      "duration": 0.2206
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 79,
-      "note": "G5",
-      "freq": 783.991,
-      "key": "T",
-      "start": 10.943,
-      "duration": 0.1625
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 79,
-      "note": "G5",
-      "freq": 783.991,
-      "key": "T",
-      "start": 11.1056,
-      "duration": 0.1974
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 79,
-      "note": "G5",
-      "freq": 783.991,
-      "key": "T",
-      "start": 11.3029,
-      "duration": 0.1509
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 79,
-      "note": "G5",
-      "freq": 783.991,
-      "key": "T",
-      "start": 11.4539,
-      "duration": 0.1393
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 79,
-      "note": "G5",
-      "freq": 783.991,
-      "key": "T",
-      "start": 11.5932,
-      "duration": 0.1625
+      "duration": 1.7299
     },
     {
       "register": "high",
@@ -575,19 +311,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 12.1401,
-      "duration": 0.5921
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 12.7322,
-      "duration": 0.209
+      "duration": 0.8011
     },
     {
       "register": "mid",
@@ -611,55 +335,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 13.9294,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 14.0803,
-      "duration": 0.209
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 14.2893,
-      "duration": 0.2206
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 14.5098,
-      "duration": 0.267
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 14.7769,
-      "duration": 0.2322
+      "duration": 1.0797
     },
     {
       "register": "mid",
@@ -671,19 +347,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 15.0091,
-      "duration": 0.1974
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 15.2064,
-      "duration": 0.1277
+      "duration": 0.325
     },
     {
       "register": "mid",
@@ -695,103 +359,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 15.7289,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 15.8682,
-      "duration": 0.1987
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 16.0669,
-      "duration": 0.209
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 16.2758,
-      "duration": 0.1858
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 16.4616,
-      "duration": 0.3367
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 16.7983,
-      "duration": 0.4063
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 17.2046,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 17.344,
-      "duration": 0.2786
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 17.6226,
-      "duration": 0.6514
+      "duration": 2.5451
     },
     {
       "register": "high",
@@ -827,19 +395,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 21.7932,
-      "duration": 0.2103
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 22.0034,
-      "duration": 0.2322
+      "duration": 0.4424
     },
     {
       "register": "mid",
@@ -851,31 +407,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 22.5143,
-      "duration": 0.2554
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 22.8509,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 23.594,
-      "duration": 0.1277
+      "duration": 0.4527
     },
     {
       "register": "mid",
@@ -887,67 +419,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 23.7333,
-      "duration": 0.1058
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 23.8391,
-      "duration": 0.1741
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 24.0132,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 24.1525,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 24.4196,
-      "duration": 0.2206
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 24.6402,
-      "duration": 0.2438
+      "duration": 1.1507
     },
     {
       "register": "mid",
@@ -971,67 +443,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 24.884,
-      "duration": 0.209
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 25.093,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 25.2091,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 25.36,
-      "duration": 0.1974
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 25.5574,
-      "duration": 0.1974
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 25.7547,
-      "duration": 0.2799
+      "duration": 1.1506
     },
     {
       "register": "mid",
@@ -1055,19 +467,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 26.441,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 26.5803,
-      "duration": 0.1741
+      "duration": 0.3134
     },
     {
       "register": "mid",
@@ -1091,19 +491,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 26.8822,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 27.0215,
-      "duration": 0.2322
+      "duration": 0.3715
     },
     {
       "register": "mid",
@@ -1116,18 +504,6 @@
       "key": "A",
       "start": 27.4975,
       "duration": 0.1741
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 27.9051,
-      "duration": 0.2902
     },
     {
       "register": "mid",
@@ -1151,19 +527,7 @@
       "freq": 349.228,
       "key": "F",
       "start": 28.7759,
-      "duration": 0.1625
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
-      "start": 28.9384,
-      "duration": 0.267
+      "duration": 0.4295
     },
     {
       "register": "mid",
@@ -1211,67 +575,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 35.2349,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 35.3626,
-      "duration": 0.1741
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 35.5367,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 35.6645,
-      "duration": 0.1522
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 35.8167,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 35.9444,
-      "duration": 0.1277
+      "duration": 0.8372
     },
     {
       "register": "mid",
@@ -1331,79 +635,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 36.1882,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 36.3275,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 36.4668,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 36.49,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 36.6178,
-      "duration": 0.1741
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 36.7919,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 36.9428,
-      "duration": 0.2554
+      "duration": 1.01
     },
     {
       "register": "mid",
@@ -1427,31 +659,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 37.1983,
-      "duration": 0.1858
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 37.384,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 37.5117,
-      "duration": 0.1858
+      "duration": 0.4992
     },
     {
       "register": "mid",
@@ -1475,19 +683,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 37.6975,
-      "duration": 0.129
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 37.8497,
-      "duration": 0.1393
+      "duration": 0.2915
     },
     {
       "register": "mid",
@@ -1499,19 +695,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 37.989,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 38.1167,
-      "duration": 0.1509
+      "duration": 0.2786
     },
     {
       "register": "mid",
@@ -1535,79 +719,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 38.5579,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 38.6856,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 38.8133,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 38.9526,
-      "duration": 0.209
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 39.1616,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 39.2893,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 39.4287,
-      "duration": 0.2438
+      "duration": 1.1146
     },
     {
       "register": "mid",
@@ -1667,43 +779,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 42.2873,
-      "duration": 0.267
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 42.5543,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 42.7052,
-      "duration": 0.1974
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 42.9026,
-      "duration": 0.1277
+      "duration": 0.743
     },
     {
       "register": "mid",
@@ -1811,43 +887,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 46.6784,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 46.7945,
-      "duration": 0.2322
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 47.0267,
-      "duration": 0.1625
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 47.1893,
-      "duration": 0.1393
+      "duration": 0.6502
     },
     {
       "register": "mid",
@@ -1871,115 +911,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 47.5027,
-      "duration": 0.3496
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 47.8523,
-      "duration": 0.1858
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 48.0381,
-      "duration": 0.1858
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 48.2238,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 48.3515,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 48.3748,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 48.5605,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 48.6882,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 48.8043,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
-      "start": 48.8972,
-      "duration": 0.1161
+      "duration": 1.4293
     },
     {
       "register": "mid",
@@ -2003,127 +935,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 49.2919,
-      "duration": 0.2438
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 49.5358,
-      "duration": 0.129
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 49.6648,
-      "duration": 0.2438
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 49.9086,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 50.0479,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 50.1756,
-      "duration": 0.1858
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 50.3613,
-      "duration": 0.2322
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 50.5935,
-      "duration": 0.1741
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 50.7677,
-      "duration": 0.1625
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 50.9302,
-      "duration": 0.267
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 51.2553,
-      "duration": 0.1509
+      "duration": 2.1143
     },
     {
       "register": "mid",
@@ -2183,19 +995,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 53.6844,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 53.8353,
-      "duration": 0.1858
+      "duration": 0.3367
     },
     {
       "register": "mid",
@@ -2219,19 +1019,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 54.648,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 54.7873,
-      "duration": 0.1625
+      "duration": 0.3018
     },
     {
       "register": "mid",
@@ -2291,55 +1079,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 56.1005,
-      "duration": 0.2786
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 56.4256,
-      "duration": 0.2438
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 56.6694,
-      "duration": 0.1741
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 56.8436,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 56.8552,
-      "duration": 0.2554
+      "duration": 0.8824
     },
     {
       "register": "mid",
@@ -2387,19 +1127,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 57.6111,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 57.7388,
-      "duration": 0.2322
+      "duration": 0.3599
     },
     {
       "register": "mid",
@@ -2435,19 +1163,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 57.971,
-      "duration": 0.1974
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 58.1684,
-      "duration": 0.2902
+      "duration": 0.4876
     },
     {
       "register": "high",
@@ -2471,19 +1187,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 58.4586,
-      "duration": 0.1974
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 58.656,
-      "duration": 0.2902
+      "duration": 0.4876
     },
     {
       "register": "mid",
@@ -2507,55 +1211,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 58.9463,
-      "duration": 0.209
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 59.1552,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 59.2946,
-      "duration": 0.2206
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 59.5151,
-      "duration": 0.129
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 59.6441,
-      "duration": 0.1277
+      "duration": 0.8255
     },
     {
       "register": "mid",
@@ -2591,19 +1247,7 @@
       "freq": 391.995,
       "key": "G",
       "start": 60.3407,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 60.4568,
-      "duration": 0.1858
+      "duration": 0.3019
     },
     {
       "register": "mid",
@@ -2627,115 +1271,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 60.8167,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 60.9445,
-      "duration": 0.1625
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 61.107,
-      "duration": 0.1974
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 61.3044,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 61.4321,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 61.5598,
-      "duration": 0.3264
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
-      "start": 61.7468,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 61.8862,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 62.0255,
-      "duration": 0.1974
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 62.2228,
-      "duration": 0.2902
+      "duration": 1.6963
     },
     {
       "register": "mid",
@@ -2927,19 +1463,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 67.5428,
-      "duration": 0.1174
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 67.6602,
-      "duration": 0.209
+      "duration": 0.3264
     },
     {
       "register": "mid",
@@ -2956,18 +1480,6 @@
     {
       "register": "mid",
       "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 68.0549,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
       "degree": 7,
       "degree_name": "si",
       "midi": 71,
@@ -2975,19 +1487,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 68.0665,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 68.2058,
-      "duration": 0.1974
+      "duration": 0.3367
     },
     {
       "register": "mid",
@@ -3011,19 +1511,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 68.2174,
-      "duration": 0.1741
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 68.3916,
-      "duration": 0.1625
+      "duration": 0.3367
     },
     {
       "register": "mid",
@@ -3036,18 +1524,6 @@
       "key": "H",
       "start": 68.4032,
       "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 68.5657,
-      "duration": 0.1161
     },
     {
       "register": "mid",
@@ -3131,31 +1607,7 @@
       "freq": 587.33,
       "key": "W",
       "start": 69.4365,
-      "duration": 0.1522
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 74,
-      "note": "D5",
-      "freq": 587.33,
-      "key": "W",
-      "start": 69.5887,
-      "duration": 0.1509
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 74,
-      "note": "D5",
-      "freq": 587.33,
-      "key": "W",
-      "start": 69.7396,
-      "duration": 0.1858
+      "duration": 0.4889
     },
     {
       "register": "mid",
@@ -3311,43 +1763,7 @@
       "freq": 391.995,
       "key": "G",
       "start": 72.2603,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 72.388,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 72.5157,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 72.6434,
-      "duration": 0.1509
+      "duration": 0.534
     },
     {
       "register": "high",
@@ -3371,19 +1787,7 @@
       "freq": 523.251,
       "key": "Q",
       "start": 73.8637,
-      "duration": 0.2554
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 72,
-      "note": "C5",
-      "freq": 523.251,
-      "key": "Q",
-      "start": 74.1192,
-      "duration": 0.1625
+      "duration": 0.418
     },
     {
       "register": "mid",
@@ -3395,19 +1799,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 74.2933,
-      "duration": 0.2206
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 74.5139,
-      "duration": 0.2322
+      "duration": 0.4528
     },
     {
       "register": "mid",
@@ -3419,19 +1811,7 @@
       "freq": 349.228,
       "key": "F",
       "start": 74.7925,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
-      "start": 74.9435,
-      "duration": 0.267
+      "duration": 0.418
     },
     {
       "register": "mid",
@@ -3455,19 +1835,7 @@
       "freq": 391.995,
       "key": "G",
       "start": 75.711,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 75.8503,
-      "duration": 0.1741
+      "duration": 0.3134
     },
     {
       "register": "mid",
@@ -3503,19 +1871,7 @@
       "freq": 349.228,
       "key": "F",
       "start": 76.5121,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
-      "start": 76.663,
-      "duration": 0.1741
+      "duration": 0.325
     },
     {
       "register": "mid",
@@ -3647,19 +2003,7 @@
       "freq": 440.0,
       "key": "H",
       "start": 78.4522,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 6,
-      "degree_name": "la",
-      "midi": 69,
-      "note": "A4",
-      "freq": 440.0,
-      "key": "H",
-      "start": 78.58,
-      "duration": 0.2786
+      "duration": 0.4064
     },
     {
       "register": "mid",
@@ -3695,43 +2039,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 79.1837,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 79.3346,
-      "duration": 0.129
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 79.4636,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 79.6029,
-      "duration": 0.1625
+      "duration": 0.5817
     },
     {
       "register": "mid",
@@ -3744,18 +2052,6 @@
       "key": "F",
       "start": 79.661,
       "duration": 0.1625
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 77,
-      "note": "F5",
-      "freq": 698.456,
-      "key": "R",
-      "start": 79.7422,
-      "duration": 0.1161
     },
     {
       "register": "mid",
@@ -3971,19 +2267,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 82.9479,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 83.0872,
-      "duration": 0.209
+      "duration": 0.3483
     },
     {
       "register": "mid",
@@ -4055,31 +2339,7 @@
       "freq": 391.995,
       "key": "G",
       "start": 83.8664,
-      "duration": 0.1625
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 84.0289,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 84.1566,
-      "duration": 0.1277
+      "duration": 0.4179
     },
     {
       "register": "high",
@@ -4127,19 +2387,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 85.7949,
-      "duration": 0.1858
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 85.9806,
-      "duration": 0.1858
+      "duration": 0.3715
     },
     {
       "register": "mid",
@@ -4199,19 +2447,7 @@
       "freq": 349.228,
       "key": "F",
       "start": 86.6889,
-      "duration": 0.1741
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
-      "start": 86.863,
-      "duration": 0.1277
+      "duration": 0.3018
     },
     {
       "register": "mid",
@@ -4367,43 +2603,19 @@
       "freq": 440.0,
       "key": "H",
       "start": 88.6871,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 6,
-      "degree_name": "la",
-      "midi": 69,
-      "note": "A4",
-      "freq": 440.0,
-      "key": "H",
-      "start": 88.8148,
-      "duration": 0.2206
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 88.8148,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 88.9425,
       "duration": 0.3483
+    },
+    {
+      "register": "mid",
+      "register_label": "中音",
+      "degree": 2,
+      "degree_name": "re",
+      "midi": 62,
+      "note": "D4",
+      "freq": 293.665,
+      "key": "S",
+      "start": 88.8148,
+      "duration": 0.476
     },
     {
       "register": "mid",
@@ -4415,19 +2627,7 @@
       "freq": 440.0,
       "key": "H",
       "start": 89.0354,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 6,
-      "degree_name": "la",
-      "midi": 69,
-      "note": "A4",
-      "freq": 440.0,
-      "key": "H",
-      "start": 89.2908,
-      "duration": 0.1058
+      "duration": 0.3612
     },
     {
       "register": "mid",
@@ -4499,19 +2699,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 89.8726,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 90.0003,
-      "duration": 0.1393
+      "duration": 0.267
     },
     {
       "register": "mid",
@@ -4571,19 +2759,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 90.604,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 90.7201,
-      "duration": 0.1277
+      "duration": 0.2438
     },
     {
       "register": "high",
@@ -4619,19 +2795,7 @@
       "freq": 523.251,
       "key": "Q",
       "start": 91.0916,
-      "duration": 0.1393
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 72,
-      "note": "C5",
-      "freq": 523.251,
-      "key": "Q",
-      "start": 91.2309,
-      "duration": 0.1161
+      "duration": 0.2554
     },
     {
       "register": "mid",
@@ -4715,55 +2879,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 92.428,
-      "duration": 0.3251
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 92.7531,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 92.904,
-      "duration": 0.1974
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 74,
-      "note": "D5",
-      "freq": 587.33,
-      "key": "W",
-      "start": 93.0085,
-      "duration": 0.1741
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 93.1014,
-      "duration": 0.1277
+      "duration": 0.8011
     },
     {
       "register": "mid",
@@ -4835,19 +2951,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 93.4394,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 93.5787,
-      "duration": 0.6153
+      "duration": 0.7546
     },
     {
       "register": "high",
@@ -4871,19 +2975,7 @@
       "freq": 391.995,
       "key": "G",
       "start": 93.927,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 94.0663,
-      "duration": 0.1393
+      "duration": 0.2786
     },
     {
       "register": "mid",
@@ -4955,31 +3047,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 95.1925,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 95.3086,
-      "duration": 0.3148
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 95.6234,
-      "duration": 0.1974
+      "duration": 0.6283
     },
     {
       "register": "mid",
@@ -5038,32 +3106,8 @@
       "note": "F4",
       "freq": 349.228,
       "key": "F",
-      "start": 97.2604,
-      "duration": 0.1058
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
       "start": 97.3777,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
-      "start": 97.5171,
-      "duration": 0.1974
+      "duration": 0.3368
     },
     {
       "register": "high",
@@ -5099,19 +3143,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 97.8538,
-      "duration": 0.2322
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 98.0859,
-      "duration": 0.2438
+      "duration": 0.4759
     },
     {
       "register": "mid",
@@ -5124,18 +3156,6 @@
       "key": "F",
       "start": 98.2137,
       "duration": 0.209
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 6,
-      "degree_name": "la",
-      "midi": 69,
-      "note": "A4",
-      "freq": 440.0,
-      "key": "H",
-      "start": 98.3414,
-      "duration": 0.1277
     },
     {
       "register": "high",
@@ -5159,19 +3179,7 @@
       "freq": 440.0,
       "key": "H",
       "start": 98.6316,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 6,
-      "degree_name": "la",
-      "midi": 69,
-      "note": "A4",
-      "freq": 440.0,
-      "key": "H",
-      "start": 98.7593,
-      "duration": 0.1974
+      "duration": 0.3251
     },
     {
       "register": "mid",
@@ -5195,19 +3203,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 99.3295,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 99.4456,
-      "duration": 0.2438
+      "duration": 0.3599
     },
     {
       "register": "mid",
@@ -5220,18 +3216,6 @@
       "key": "A",
       "start": 99.4688,
       "duration": 0.1509
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 72,
-      "note": "C5",
-      "freq": 523.251,
-      "key": "Q",
-      "start": 99.4688,
-      "duration": 0.1625
     },
     {
       "register": "high",
@@ -5315,19 +3299,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 100.1538,
-      "duration": 0.1741
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 100.328,
-      "duration": 0.1277
+      "duration": 0.3019
     },
     {
       "register": "mid",
@@ -5387,19 +3359,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 100.7227,
-      "duration": 0.2322
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 100.9549,
-      "duration": 0.4425
+      "duration": 0.6747
     },
     {
       "register": "mid",
@@ -5447,31 +3407,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 102.1288,
-      "duration": 0.3599
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 102.2797,
-      "duration": 0.3715
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 102.4887,
-      "duration": 0.2438
+      "duration": 0.6037
     },
     {
       "register": "mid",
@@ -5507,19 +3443,7 @@
       "freq": 349.228,
       "key": "F",
       "start": 103.0808,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
-      "start": 103.2317,
-      "duration": 0.1754
+      "duration": 0.3263
     },
     {
       "register": "mid",
@@ -5567,31 +3491,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 103.5813,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 103.7206,
-      "duration": 0.2322
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 103.9528,
-      "duration": 0.2322
+      "duration": 0.6037
     },
     {
       "register": "mid",
@@ -5639,19 +3539,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 104.8816,
-      "duration": 0.1625
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 105.0442,
-      "duration": 0.3844
+      "duration": 0.547
     },
     {
       "register": "mid",
@@ -5663,19 +3551,7 @@
       "freq": 391.995,
       "key": "G",
       "start": 105.079,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 105.2183,
-      "duration": 0.1406
+      "duration": 0.2799
     },
     {
       "register": "high",
@@ -5699,19 +3575,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 105.8233,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 105.9626,
-      "duration": 0.1161
+      "duration": 0.2554
     },
     {
       "register": "mid",
@@ -5723,31 +3587,7 @@
       "freq": 391.995,
       "key": "G",
       "start": 106.1832,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 106.3109,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 106.427,
-      "duration": 0.1741
+      "duration": 0.4179
     },
     {
       "register": "high",
@@ -5771,31 +3611,7 @@
       "freq": 440.0,
       "key": "H",
       "start": 106.8102,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 6,
-      "degree_name": "la",
-      "midi": 69,
-      "note": "A4",
-      "freq": 440.0,
-      "key": "H",
-      "start": 106.9495,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 6,
-      "degree_name": "la",
-      "midi": 69,
-      "note": "A4",
-      "freq": 440.0,
-      "key": "H",
-      "start": 107.1004,
-      "duration": 0.1277
+      "duration": 0.4179
     },
     {
       "register": "mid",
@@ -5830,44 +3646,8 @@
       "note": "F4",
       "freq": 349.228,
       "key": "F",
-      "start": 107.4152,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
       "start": 107.5429,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
-      "start": 107.6938,
-      "duration": 0.1625
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
-      "start": 107.8564,
-      "duration": 0.2554
+      "duration": 0.5689
     },
     {
       "register": "mid",
@@ -5927,19 +3707,7 @@
       "freq": 349.228,
       "key": "F",
       "start": 109.4134,
-      "duration": 0.1741
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
-      "start": 109.6456,
-      "duration": 0.267
+      "duration": 0.4992
     },
     {
       "register": "mid",
@@ -5975,19 +3743,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 110.0984,
-      "duration": 0.1741
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 110.2725,
-      "duration": 0.209
+      "duration": 0.3831
     },
     {
       "register": "mid",
@@ -5999,19 +3755,7 @@
       "freq": 349.228,
       "key": "F",
       "start": 110.3654,
-      "duration": 0.2786
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
-      "start": 110.7253,
-      "duration": 0.1277
+      "duration": 0.4876
     },
     {
       "register": "mid",
@@ -6046,44 +3790,8 @@
       "note": "C4",
       "freq": 261.626,
       "key": "A",
-      "start": 111.2013,
-      "duration": 0.2103
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
       "start": 111.4232,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 111.5625,
-      "duration": 0.1858
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 72,
-      "note": "C5",
-      "freq": 523.251,
-      "key": "Q",
-      "start": 111.7599,
-      "duration": 0.1625
+      "duration": 0.3251
     },
     {
       "register": "high",
@@ -6100,18 +3808,6 @@
     {
       "register": "mid",
       "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
-      "start": 111.9689,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
       "degree": 2,
       "degree_name": "re",
       "midi": 62,
@@ -6120,18 +3816,6 @@
       "key": "S",
       "start": 112.1546,
       "duration": 0.1161
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 74,
-      "note": "D5",
-      "freq": 587.33,
-      "key": "W",
-      "start": 112.3404,
-      "duration": 0.1277
     },
     {
       "register": "mid",
@@ -6168,18 +3852,6 @@
       "key": "A",
       "start": 112.9325,
       "duration": 0.1509
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 74,
-      "note": "D5",
-      "freq": 587.33,
-      "key": "W",
-      "start": 113.0486,
-      "duration": 0.1393
     },
     {
       "register": "mid",
@@ -6227,19 +3899,7 @@
       "freq": 349.228,
       "key": "F",
       "start": 113.433,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
-      "start": 113.5607,
-      "duration": 0.1625
+      "duration": 0.2902
     },
     {
       "register": "mid",
@@ -6263,43 +3923,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 113.6652,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 113.8045,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 113.9206,
-      "duration": 0.1858
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 114.1064,
-      "duration": 0.1277
+      "duration": 0.5689
     },
     {
       "register": "mid",
@@ -6383,19 +4007,7 @@
       "freq": 391.995,
       "key": "G",
       "start": 116.0697,
-      "duration": 0.1974
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 116.2671,
-      "duration": 0.2554
+      "duration": 0.4528
     },
     {
       "register": "high",
@@ -6479,19 +4091,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 116.8941,
-      "duration": 0.1741
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 117.0682,
-      "duration": 0.1393
+      "duration": 0.3134
     },
     {
       "register": "mid",
@@ -6515,19 +4115,7 @@
       "freq": 329.628,
       "key": "D",
       "start": 117.2075,
-      "duration": 0.1058
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 3,
-      "degree_name": "mi",
-      "midi": 64,
-      "note": "E4",
-      "freq": 329.628,
-      "key": "D",
-      "start": 117.3133,
-      "duration": 0.1625
+      "duration": 0.2683
     },
     {
       "register": "high",
@@ -6683,19 +4271,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 118.3001,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 118.4511,
-      "duration": 0.1161
+      "duration": 0.2671
     },
     {
       "register": "mid",
@@ -6851,19 +4427,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 120.0081,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 120.1474,
-      "duration": 0.2322
+      "duration": 0.3715
     },
     {
       "register": "mid",
@@ -6911,31 +4475,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 120.7279,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 120.8788,
-      "duration": 0.1858
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 121.0646,
-      "duration": 0.129
+      "duration": 0.4657
     },
     {
       "register": "mid",
@@ -6983,19 +4523,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 121.5419,
-      "duration": 0.2438
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 121.7857,
-      "duration": 0.3483
+      "duration": 0.5921
     },
     {
       "register": "mid",
@@ -7175,19 +4703,7 @@
       "freq": 391.995,
       "key": "G",
       "start": 122.9699,
-      "duration": 0.2451
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 123.215,
-      "duration": 0.1509
+      "duration": 0.396
     },
     {
       "register": "mid",
@@ -7247,31 +4763,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 123.9232,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 124.0393,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 124.1554,
-      "duration": 0.1277
+      "duration": 0.3599
     },
     {
       "register": "mid",
@@ -7283,19 +4775,7 @@
       "freq": 329.628,
       "key": "D",
       "start": 124.2831,
-      "duration": 0.2206
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 3,
-      "degree_name": "mi",
-      "midi": 64,
-      "note": "E4",
-      "freq": 329.628,
-      "key": "D",
-      "start": 124.5037,
-      "duration": 0.1509
+      "duration": 0.3715
     },
     {
       "register": "mid",
@@ -7331,31 +4811,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 125.1668,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 125.3061,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 125.457,
-      "duration": 0.1277
+      "duration": 0.4179
     },
     {
       "register": "high",
@@ -7403,31 +4859,7 @@
       "freq": 587.33,
       "key": "W",
       "start": 126.5832,
-      "duration": 0.1625
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 74,
-      "note": "D5",
-      "freq": 587.33,
-      "key": "W",
-      "start": 126.7457,
-      "duration": 0.1393
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 74,
-      "note": "D5",
-      "freq": 587.33,
-      "key": "W",
-      "start": 126.8851,
-      "duration": 0.1625
+      "duration": 0.4644
     },
     {
       "register": "mid",
@@ -7439,19 +4871,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 127.3507,
-      "duration": 0.2206
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 127.5713,
-      "duration": 0.2206
+      "duration": 0.4412
     },
     {
       "register": "high",
@@ -7487,55 +4907,7 @@
       "freq": 391.995,
       "key": "G",
       "start": 129.1516,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 129.2677,
-      "duration": 0.1858
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 129.4534,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 129.5695,
-      "duration": 0.1625
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 129.8133,
-      "duration": 0.1393
+      "duration": 0.801
     },
     {
       "register": "high",
@@ -7571,19 +4943,7 @@
       "freq": 523.251,
       "key": "Q",
       "start": 131.0556,
-      "duration": 0.1174
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 72,
-      "note": "C5",
-      "freq": 523.251,
-      "key": "Q",
-      "start": 131.2775,
-      "duration": 0.1625
+      "duration": 0.3844
     },
     {
       "register": "mid",
@@ -7595,31 +4955,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 131.4284,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 131.5445,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 131.6606,
-      "duration": 0.2206
+      "duration": 0.4528
     },
     {
       "register": "mid",
@@ -7631,19 +4967,7 @@
       "freq": 349.228,
       "key": "F",
       "start": 131.9973,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
-      "start": 132.1134,
-      "duration": 0.2206
+      "duration": 0.3367
     },
     {
       "register": "mid",
@@ -7655,31 +4979,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 132.7519,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 132.868,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 132.9958,
-      "duration": 0.1174
+      "duration": 0.3613
     },
     {
       "register": "mid",
@@ -7727,19 +5027,7 @@
       "freq": 349.228,
       "key": "F",
       "start": 133.5892,
-      "duration": 0.1625
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
-      "start": 133.7517,
-      "duration": 0.1509
+      "duration": 0.3134
     },
     {
       "register": "high",
@@ -7751,31 +5039,7 @@
       "freq": 523.251,
       "key": "Q",
       "start": 134.2741,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 134.3786,
-      "duration": 0.3599
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 72,
-      "note": "C5",
-      "freq": 523.251,
-      "key": "Q",
-      "start": 134.3902,
-      "duration": 0.1161
+      "duration": 0.2322
     },
     {
       "register": "mid",
@@ -7787,19 +5051,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 134.6573,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 134.7966,
-      "duration": 0.1161
+      "duration": 0.2554
     },
     {
       "register": "mid",
@@ -7859,43 +5111,7 @@
       "freq": 440.0,
       "key": "H",
       "start": 135.2391,
-      "duration": 0.476
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 6,
-      "degree_name": "la",
-      "midi": 69,
-      "note": "A4",
-      "freq": 440.0,
-      "key": "H",
-      "start": 135.7151,
-      "duration": 0.1741
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 6,
-      "degree_name": "la",
-      "midi": 69,
-      "note": "A4",
-      "freq": 440.0,
-      "key": "H",
-      "start": 135.8892,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 6,
-      "degree_name": "la",
-      "midi": 69,
-      "note": "A4",
-      "freq": 440.0,
-      "key": "H",
-      "start": 136.0169,
-      "duration": 0.1161
+      "duration": 0.8939
     },
     {
       "register": "mid",
@@ -7919,67 +5135,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 136.3188,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 136.4349,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 136.5742,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 136.7251,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 136.8528,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 136.9805,
-      "duration": 0.1522
+      "duration": 0.8139
     },
     {
       "register": "high",
@@ -8004,18 +5160,6 @@
       "key": "W",
       "start": 138.0035,
       "duration": 0.3947
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 138.2009,
-      "duration": 0.1509
     },
     {
       "register": "high",
@@ -8063,19 +5207,7 @@
       "freq": 523.251,
       "key": "Q",
       "start": 139.6534,
-      "duration": 0.1509
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 72,
-      "note": "C5",
-      "freq": 523.251,
-      "key": "Q",
-      "start": 139.8043,
-      "duration": 0.209
+      "duration": 0.3599
     },
     {
       "register": "mid",
@@ -8111,19 +5243,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 140.0946,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 140.2339,
-      "duration": 0.1161
+      "duration": 0.2554
     },
     {
       "register": "mid",
@@ -8135,19 +5255,7 @@
       "freq": 391.995,
       "key": "G",
       "start": 140.5938,
-      "duration": 0.1858
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 140.7796,
-      "duration": 0.1858
+      "duration": 0.3716
     },
     {
       "register": "mid",
@@ -8198,18 +5306,6 @@
       "duration": 0.1393
     },
     {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 72,
-      "note": "C5",
-      "freq": 523.251,
-      "key": "Q",
-      "start": 142.7546,
-      "duration": 0.1161
-    },
-    {
       "register": "mid",
       "register_label": "中音",
       "degree": 7,
@@ -8219,43 +5315,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 142.8823,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 143.01,
-      "duration": 0.129
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 143.139,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 143.2551,
-      "duration": 0.209
+      "duration": 0.5818
     },
     {
       "register": "mid",
@@ -8267,31 +5327,7 @@
       "freq": 349.228,
       "key": "F",
       "start": 143.5221,
-      "duration": 0.2902
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
-      "start": 143.8124,
-      "duration": 0.1625
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
-      "start": 143.9749,
-      "duration": 0.1509
+      "duration": 0.6037
     },
     {
       "register": "mid",
@@ -8315,19 +5351,7 @@
       "freq": 349.228,
       "key": "F",
       "start": 144.6947,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
-      "start": 144.8224,
-      "duration": 0.1393
+      "duration": 0.267
     },
     {
       "register": "mid",
@@ -8351,19 +5375,7 @@
       "freq": 440.0,
       "key": "H",
       "start": 145.114,
-      "duration": 0.2322
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 6,
-      "degree_name": "la",
-      "midi": 69,
-      "note": "A4",
-      "freq": 440.0,
-      "key": "H",
-      "start": 145.4739,
-      "duration": 0.1393
+      "duration": 0.4992
     },
     {
       "register": "mid",
@@ -8375,19 +5387,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 145.4855,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 145.6016,
-      "duration": 0.1277
+      "duration": 0.2438
     },
     {
       "register": "mid",
@@ -8471,19 +5471,7 @@
       "freq": 440.0,
       "key": "H",
       "start": 145.9499,
-      "duration": 0.1858
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 6,
-      "degree_name": "la",
-      "midi": 69,
-      "note": "A4",
-      "freq": 440.0,
-      "key": "H",
-      "start": 146.1356,
-      "duration": 0.1393
+      "duration": 0.325
     },
     {
       "register": "mid",
@@ -8507,31 +5495,7 @@
       "freq": 440.0,
       "key": "H",
       "start": 146.5536,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 6,
-      "degree_name": "la",
-      "midi": 69,
-      "note": "A4",
-      "freq": 440.0,
-      "key": "H",
-      "start": 146.6813,
-      "duration": 0.1741
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 146.9019,
-      "duration": 0.1174
+      "duration": 0.3018
     },
     {
       "register": "mid",
@@ -8651,19 +5615,7 @@
       "freq": 587.33,
       "key": "W",
       "start": 149.4122,
-      "duration": 0.1974
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 74,
-      "note": "D5",
-      "freq": 587.33,
-      "key": "W",
-      "start": 149.6096,
-      "duration": 0.1741
+      "duration": 0.3715
     },
     {
       "register": "mid",
@@ -8723,43 +5675,7 @@
       "freq": 391.995,
       "key": "G",
       "start": 150.0159,
-      "duration": 0.1625
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 150.1785,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 150.2946,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 150.4455,
-      "duration": 0.1161
+      "duration": 0.5457
     },
     {
       "register": "mid",
@@ -8831,19 +5747,7 @@
       "freq": 587.33,
       "key": "W",
       "start": 151.7703,
-      "duration": 0.1277
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 74,
-      "note": "D5",
-      "freq": 587.33,
-      "key": "W",
-      "start": 151.898,
-      "duration": 0.1393
+      "duration": 0.267
     },
     {
       "register": "mid",
@@ -8867,19 +5771,7 @@
       "freq": 587.33,
       "key": "W",
       "start": 152.2695,
-      "duration": 0.1277
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 74,
-      "note": "D5",
-      "freq": 587.33,
-      "key": "W",
-      "start": 152.3973,
-      "duration": 0.1625
+      "duration": 0.2903
     },
     {
       "register": "high",
@@ -8891,19 +5783,7 @@
       "freq": 698.456,
       "key": "R",
       "start": 152.6991,
-      "duration": 0.1393
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 77,
-      "note": "F5",
-      "freq": 698.456,
-      "key": "R",
-      "start": 152.8384,
-      "duration": 0.129
+      "duration": 0.2683
     },
     {
       "register": "mid",
@@ -8915,43 +5795,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 153.1416,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 153.2577,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 153.397,
-      "duration": 0.1741
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 153.5712,
-      "duration": 0.1277
+      "duration": 0.5573
     },
     {
       "register": "mid",
@@ -9047,19 +5891,7 @@
       "freq": 523.251,
       "key": "Q",
       "start": 155.2211,
-      "duration": 0.1393
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 72,
-      "note": "C5",
-      "freq": 523.251,
-      "key": "Q",
-      "start": 155.3604,
-      "duration": 0.3019
+      "duration": 0.4412
     },
     {
       "register": "mid",
@@ -9071,19 +5903,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 155.5461,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 155.7203,
-      "duration": 0.1393
+      "duration": 0.3135
     },
     {
       "register": "mid",
@@ -9143,19 +5963,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 156.8697,
-      "duration": 0.1406
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 157.0103,
-      "duration": 0.2206
+      "duration": 0.3612
     },
     {
       "register": "high",
@@ -9191,19 +5999,7 @@
       "freq": 523.251,
       "key": "Q",
       "start": 157.5792,
-      "duration": 0.1393
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 72,
-      "note": "C5",
-      "freq": 523.251,
-      "key": "Q",
-      "start": 157.7185,
-      "duration": 0.2554
+      "duration": 0.3947
     },
     {
       "register": "mid",
@@ -9215,19 +6011,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 158.09,
-      "duration": 0.1741
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 158.2641,
-      "duration": 0.1277
+      "duration": 0.3018
     },
     {
       "register": "mid",
@@ -9251,19 +6035,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 158.4383,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 158.5776,
-      "duration": 0.267
+      "duration": 0.4063
     },
     {
       "register": "mid",
@@ -9287,31 +6059,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 159.1014,
-      "duration": 0.1741
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 159.2755,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 159.3916,
-      "duration": 0.2206
+      "duration": 0.5108
     },
     {
       "register": "mid",
@@ -9335,19 +6083,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 159.6122,
-      "duration": 0.2206
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 159.8328,
-      "duration": 0.1277
+      "duration": 0.3483
     },
     {
       "register": "high",
@@ -9371,19 +6107,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 160.0185,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 160.1346,
-      "duration": 0.1858
+      "duration": 0.3019
     },
     {
       "register": "mid",
@@ -9407,19 +6131,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 160.3204,
-      "duration": 0.1625
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 160.4829,
-      "duration": 0.1625
+      "duration": 0.325
     },
     {
       "register": "high",
@@ -9491,19 +6203,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 161.1228,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 161.2621,
-      "duration": 0.1625
+      "duration": 0.3018
     },
     {
       "register": "high",
@@ -9527,19 +6227,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 161.4246,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 161.5523,
-      "duration": 0.1858
+      "duration": 0.3135
     },
     {
       "register": "mid",
@@ -9551,19 +6239,7 @@
       "freq": 391.995,
       "key": "G",
       "start": 161.5756,
-      "duration": 0.209
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 161.7845,
-      "duration": 0.2206
+      "duration": 0.4295
     },
     {
       "register": "mid",
@@ -9587,19 +6263,7 @@
       "freq": 587.33,
       "key": "W",
       "start": 162.3302,
-      "duration": 0.1161
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 74,
-      "note": "D5",
-      "freq": 587.33,
-      "key": "W",
-      "start": 162.4463,
-      "duration": 0.1393
+      "duration": 0.2554
     },
     {
       "register": "mid",
@@ -9664,18 +6328,6 @@
     {
       "register": "mid",
       "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 163.2835,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
       "degree": 1,
       "degree_name": "do",
       "midi": 60,
@@ -9695,19 +6347,7 @@
       "freq": 523.251,
       "key": "Q",
       "start": 163.4228,
-      "duration": 0.1393
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 72,
-      "note": "C5",
-      "freq": 523.251,
-      "key": "Q",
-      "start": 163.5622,
-      "duration": 0.1277
+      "duration": 0.2671
     },
     {
       "register": "mid",
@@ -9755,19 +6395,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 164.0033,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 164.131,
-      "duration": 0.2206
+      "duration": 0.3483
     },
     {
       "register": "mid",
@@ -9815,19 +6443,7 @@
       "freq": 349.228,
       "key": "F",
       "start": 164.4097,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
-      "start": 164.5838,
-      "duration": 0.1161
+      "duration": 0.2902
     },
     {
       "register": "mid",
@@ -9875,19 +6491,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 164.7812,
-      "duration": 0.1638
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 164.9915,
-      "duration": 0.1625
+      "duration": 0.3728
     },
     {
       "register": "high",
@@ -9947,19 +6551,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 165.2817,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 165.3978,
-      "duration": 0.1393
+      "duration": 0.2554
     },
     {
       "register": "mid",
@@ -9983,43 +6575,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 165.6068,
-      "duration": 0.1858
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 165.7926,
-      "duration": 0.1625
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 165.9551,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 166.0944,
-      "duration": 0.1625
+      "duration": 0.6501
     },
     {
       "register": "mid",
@@ -10094,18 +6650,6 @@
       "duration": 0.1858
     },
     {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
-      "start": 167.605,
-      "duration": 0.2322
-    },
-    {
       "register": "high",
       "register_label": "高音",
       "degree": 1,
@@ -10127,19 +6671,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 168.0926,
-      "duration": 0.209
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 168.3016,
-      "duration": 0.1161
+      "duration": 0.3251
     },
     {
       "register": "mid",
@@ -10175,55 +6707,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 169.0575,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 169.1736,
-      "duration": 0.1393
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 169.3129,
-      "duration": 0.2322
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 169.5451,
-      "duration": 0.3947
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 169.9399,
-      "duration": 0.1277
+      "duration": 1.0101
     },
     {
       "register": "mid",
@@ -10259,19 +6743,7 @@
       "freq": 523.251,
       "key": "Q",
       "start": 170.4391,
-      "duration": 0.1277
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 72,
-      "note": "C5",
-      "freq": 523.251,
-      "key": "Q",
-      "start": 170.5668,
-      "duration": 0.1509
+      "duration": 0.2786
     },
     {
       "register": "mid",
@@ -10547,19 +7019,7 @@
       "freq": 391.995,
       "key": "G",
       "start": 173.6112,
-      "duration": 0.2206
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 173.8318,
-      "duration": 0.1974
+      "duration": 0.418
     },
     {
       "register": "high",
@@ -10667,19 +7127,7 @@
       "freq": 440.0,
       "key": "H",
       "start": 175.3772,
-      "duration": 0.1858
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 6,
-      "degree_name": "la",
-      "midi": 69,
-      "note": "A4",
-      "freq": 440.0,
-      "key": "H",
-      "start": 175.563,
-      "duration": 0.209
+      "duration": 0.3948
     },
     {
       "register": "mid",
@@ -10763,19 +7211,7 @@
       "freq": 523.251,
       "key": "Q",
       "start": 176.5962,
-      "duration": 0.1277
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 72,
-      "note": "C5",
-      "freq": 523.251,
-      "key": "Q",
-      "start": 176.724,
-      "duration": 0.1058
+      "duration": 0.2336
     },
     {
       "register": "mid",
@@ -10811,55 +7247,7 @@
       "freq": 523.251,
       "key": "Q",
       "start": 178.0372,
-      "duration": 0.1625
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 72,
-      "note": "C5",
-      "freq": 523.251,
-      "key": "Q",
-      "start": 178.1997,
-      "duration": 0.1161
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 72,
-      "note": "C5",
-      "freq": 523.251,
-      "key": "Q",
-      "start": 178.3158,
-      "duration": 0.1509
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 72,
-      "note": "C5",
-      "freq": 523.251,
-      "key": "Q",
-      "start": 178.4667,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 178.6873,
-      "duration": 0.1058
+      "duration": 0.5572
     },
     {
       "register": "mid",
@@ -10907,19 +7295,7 @@
       "freq": 523.251,
       "key": "Q",
       "start": 179.7451,
-      "duration": 0.2554
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 72,
-      "note": "C5",
-      "freq": 523.251,
-      "key": "Q",
-      "start": 180.0005,
-      "duration": 0.1974
+      "duration": 0.4528
     },
     {
       "register": "mid",
@@ -10931,19 +7307,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 180.0005,
-      "duration": 0.2438
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 180.2443,
-      "duration": 0.1277
+      "duration": 0.3715
     },
     {
       "register": "high",
@@ -10955,19 +7319,7 @@
       "freq": 523.251,
       "key": "Q",
       "start": 180.4301,
-      "duration": 0.3135
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 72,
-      "note": "C5",
-      "freq": 523.251,
-      "key": "Q",
-      "start": 180.7436,
-      "duration": 0.129
+      "duration": 0.4425
     },
     {
       "register": "high",
@@ -11075,19 +7427,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 182.0103,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 182.1613,
-      "duration": 0.3947
+      "duration": 0.5457
     },
     {
       "register": "mid",
@@ -11099,19 +7439,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 182.2309,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 182.3819,
-      "duration": 0.209
+      "duration": 0.36
     },
     {
       "register": "mid",
@@ -11159,19 +7487,7 @@
       "freq": 261.626,
       "key": "A",
       "start": 182.8708,
-      "duration": 0.1974
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 1,
-      "degree_name": "do",
-      "midi": 60,
-      "note": "C4",
-      "freq": 261.626,
-      "key": "A",
-      "start": 183.0681,
-      "duration": 0.1161
+      "duration": 0.3134
     },
     {
       "register": "high",
@@ -11184,18 +7500,6 @@
       "key": "Q",
       "start": 183.1262,
       "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 4,
-      "degree_name": "fa",
-      "midi": 65,
-      "note": "F4",
-      "freq": 349.228,
-      "key": "F",
-      "start": 183.161,
-      "duration": 0.1741
     },
     {
       "register": "mid",
@@ -11303,19 +7607,7 @@
       "freq": 659.255,
       "key": "E",
       "start": 184.0666,
-      "duration": 0.1393
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 3,
-      "degree_name": "mi",
-      "midi": 76,
-      "note": "E5",
-      "freq": 659.255,
-      "key": "E",
-      "start": 184.2059,
-      "duration": 0.1974
+      "duration": 0.3367
     },
     {
       "register": "mid",
@@ -11339,31 +7631,7 @@
       "freq": 391.995,
       "key": "G",
       "start": 184.6471,
-      "duration": 0.129
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 184.7761,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 185.1012,
-      "duration": 0.1858
+      "duration": 0.2451
     },
     {
       "register": "high",
@@ -11375,19 +7643,7 @@
       "freq": 587.33,
       "key": "W",
       "start": 185.2289,
-      "duration": 0.1974
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 74,
-      "note": "D5",
-      "freq": 587.33,
-      "key": "W",
-      "start": 185.4263,
-      "duration": 0.3019
+      "duration": 0.4993
     },
     {
       "register": "high",
@@ -11531,31 +7787,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 189.5155,
-      "duration": 0.1858
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 189.7013,
-      "duration": 0.3135
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 190.0148,
-      "duration": 0.1277
+      "duration": 0.627
     },
     {
       "register": "mid",
@@ -11567,19 +7799,7 @@
       "freq": 440.0,
       "key": "H",
       "start": 190.1425,
-      "duration": 0.2322
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 6,
-      "degree_name": "la",
-      "midi": 69,
-      "note": "A4",
-      "freq": 440.0,
-      "key": "H",
-      "start": 190.3747,
-      "duration": 0.1393
+      "duration": 0.3715
     },
     {
       "register": "mid",
@@ -11615,43 +7835,7 @@
       "freq": 493.883,
       "key": "J",
       "start": 190.8984,
-      "duration": 0.1509
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 191.0493,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 191.0958,
-      "duration": 0.209
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 191.1654,
-      "duration": 0.1509
+      "duration": 0.4179
     },
     {
       "register": "mid",
@@ -11699,19 +7883,7 @@
       "freq": 391.995,
       "key": "G",
       "start": 192.1639,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 5,
-      "degree_name": "sol",
-      "midi": 67,
-      "note": "G4",
-      "freq": 391.995,
-      "key": "G",
-      "start": 192.28,
-      "duration": 0.1625
+      "duration": 0.2786
     },
     {
       "register": "high",
@@ -11747,19 +7919,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 192.6631,
-      "duration": 0.1174
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 192.8618,
-      "duration": 0.2206
+      "duration": 0.4193
     },
     {
       "register": "high",
@@ -11860,18 +8020,6 @@
     {
       "register": "mid",
       "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 193.7325,
-      "duration": 0.2554
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
       "degree": 1,
       "degree_name": "do",
       "midi": 60,
@@ -11927,19 +8075,7 @@
       "freq": 659.255,
       "key": "E",
       "start": 194.4059,
-      "duration": 0.1161
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 3,
-      "degree_name": "mi",
-      "midi": 76,
-      "note": "E5",
-      "freq": 659.255,
-      "key": "E",
-      "start": 194.522,
-      "duration": 0.1638
+      "duration": 0.2799
     },
     {
       "register": "mid",
@@ -12014,18 +8150,6 @@
       "duration": 0.209
     },
     {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 7,
-      "degree_name": "si",
-      "midi": 71,
-      "note": "B4",
-      "freq": 493.883,
-      "key": "J",
-      "start": 206.4299,
-      "duration": 0.1393
-    },
-    {
       "register": "high",
       "register_label": "高音",
       "degree": 2,
@@ -12047,43 +8171,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 206.488,
-      "duration": 0.4425
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 206.9304,
-      "duration": 0.4296
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 207.36,
-      "duration": 0.209
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 207.569,
-      "duration": 0.1161
+      "duration": 1.1971
     },
     {
       "register": "mid",
@@ -12191,19 +8279,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 208.9403,
-      "duration": 0.5108
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 209.4511,
-      "duration": 0.2554
+      "duration": 0.7662
     },
     {
       "register": "high",
@@ -12287,19 +8363,7 @@
       "freq": 440.0,
       "key": "H",
       "start": 214.4111,
-      "duration": 0.1161
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 6,
-      "degree_name": "la",
-      "midi": 69,
-      "note": "A4",
-      "freq": 440.0,
-      "key": "H",
-      "start": 214.5272,
-      "duration": 0.1058
+      "duration": 0.2219
     },
     {
       "register": "mid",
@@ -12335,19 +8399,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 217.0027,
-      "duration": 0.209
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 217.2117,
-      "duration": 0.2206
+      "duration": 0.4296
     },
     {
       "register": "mid",
@@ -12419,43 +8471,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 217.7922,
-      "duration": 0.2902
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 218.0824,
-      "duration": 0.1277
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 74,
-      "note": "D5",
-      "freq": 587.33,
-      "key": "W",
-      "start": 218.1985,
-      "duration": 0.3135
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 218.2101,
-      "duration": 0.209
+      "duration": 0.6269
     },
     {
       "register": "mid",
@@ -12482,18 +8498,6 @@
       "duration": 0.129
     },
     {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 6,
-      "degree_name": "la",
-      "midi": 81,
-      "note": "A5",
-      "freq": 880.0,
-      "key": "Y",
-      "start": 218.454,
-      "duration": 0.338
-    },
-    {
       "register": "mid",
       "register_label": "中音",
       "degree": 7,
@@ -12515,31 +8519,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 218.5481,
-      "duration": 0.1277
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 74,
-      "note": "D5",
-      "freq": 587.33,
-      "key": "W",
-      "start": 218.6526,
-      "duration": 0.1741
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 218.6758,
-      "duration": 0.1858
+      "duration": 0.3135
     },
     {
       "register": "high",
@@ -12599,31 +8579,7 @@
       "freq": 293.665,
       "key": "S",
       "start": 219.0706,
-      "duration": 0.743
-    },
-    {
-      "register": "high",
-      "register_label": "高音",
-      "degree": 6,
-      "degree_name": "la",
-      "midi": 81,
-      "note": "A5",
-      "freq": 880.0,
-      "key": "Y",
-      "start": 219.2563,
-      "duration": 0.1277
-    },
-    {
-      "register": "mid",
-      "register_label": "中音",
-      "degree": 2,
-      "degree_name": "re",
-      "midi": 62,
-      "note": "D4",
-      "freq": 293.665,
-      "key": "S",
-      "start": 219.8136,
-      "duration": 1.1623
+      "duration": 1.9053
     },
     {
       "register": "mid",

@@ -416,8 +416,12 @@ def _estimate_chords(audio_path, hop_time=0.5):
 
 
 def _extract_basicpitch(audio_path, fmin=260.0, fmax=1000.0,
-                        min_duration=0.10, onset_threshold=0.3, frame_threshold=0.3):
-    """用 Spotify Basic Pitch（音频转 MIDI）直接对原音频提取音符事件。"""
+                        min_duration=0.10, onset_threshold=0.3, frame_threshold=0.3,
+                        melodia_trick=False, merge_gap=0.12):
+    """用 Spotify Basic Pitch（音频转 MIDI）直接对原音频提取复音音符事件。
+
+    melodia_trick=False 时输出完整复音（允许同一时刻多个音同时发声）。
+    """
     from basic_pitch.inference import predict
 
     _, _, note_events = predict(
@@ -427,6 +431,7 @@ def _extract_basicpitch(audio_path, fmin=260.0, fmax=1000.0,
         minimum_note_length=max(30.0, min_duration * 1000.0),
         minimum_frequency=fmin,
         maximum_frequency=fmax,
+        melodia_trick=melodia_trick,
     )
 
     notes = []
@@ -436,7 +441,7 @@ def _extract_basicpitch(audio_path, fmin=260.0, fmax=1000.0,
         info["duration"] = round(max(min_duration, end - start), 4)
         notes.append(info)
     notes.sort(key=lambda n: n["start"])
-    return notes
+    return _merge_gaps(notes, merge_gap)
 
 
 def _extract_contour(audio_path, sr=None, engine="crepe", fmin=260.0, fmax=1000.0,
@@ -494,7 +499,7 @@ def extract_melody(audio_path, sr=None, engine="basicpitch", fmin=260.0, fmax=10
         notes = _extract_basicpitch(
             audio_path, fmin=fmin, fmax=fmax,
             min_duration=min_duration, onset_threshold=onset_threshold,
-            frame_threshold=frame_threshold)
+            frame_threshold=frame_threshold, merge_gap=merge_gap)
         try:
             import librosa
             duration = round(float(librosa.get_duration(filename=audio_path)), 3)
