@@ -22,7 +22,7 @@ const editor = {
   selected: null,
   hover: null,
   drag: null,
-  playhead: -1,
+  playhead: 0,
   playing: false,
 };
 
@@ -134,6 +134,8 @@ $("btn-compute").addEventListener("click", async () => {
     fd.append("file", audioFile);
     song = await api("/api/compute", { method: "POST", body: fd });
     notes = song.notes.slice();
+    editor.playhead = 0;
+    editor.selected = null;
     markAudioDirty();
     $("compute-status").className = "status-text ok";
     $("compute-status").textContent = `完成：${notes.length} 个音符（已存到 songs/${song.meta?.file || ""}）`;
@@ -244,11 +246,16 @@ function render() {
     }
   });
 
-  // 播放头
+  // 播放头（竖条贯穿整个时间轴）
   if (editor.playhead >= 0) {
     const x = (editor.playhead - editor.offset) * editor.pps;
     ctx.strokeStyle = "#e05555"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    // 顶部三角手柄
+    ctx.fillStyle = "#e05555";
+    ctx.beginPath();
+    ctx.moveTo(x - 5, 0); ctx.lineTo(x + 5, 0); ctx.lineTo(x, 10);
+    ctx.closePath(); ctx.fill();
   }
 }
 
@@ -267,9 +274,13 @@ function hitNote(mx, my) {
   return -1;
 }
 
-function isRightEdge(n, mx) {
+function edgeOf(n, mx) {
+  const x = (n.start - editor.offset) * editor.pps;
   const xr = (n.start + n.duration - editor.offset) * editor.pps;
-  return mx >= xr - 5 && mx <= xr + 5;
+  if (xr - x < 12) return "move";       // 音符太短，按移动处理
+  if (mx <= x + 6) return "left";
+  if (mx >= xr - 6) return "right";
+  return "middle";
 }
 
 const snap = (v) => Math.round(v / SNAP) * SNAP;
@@ -283,10 +294,11 @@ canvas.addEventListener("pointerdown", (e) => {
   if (idx >= 0) {
     editor.selected = idx;
     const n = notes[idx];
+    const edge = edgeOf(n, mx);
     editor.drag = {
-      mode: isRightEdge(n, mx) ? "resize" : "move",
+      mode: edge === "middle" ? "move" : (edge === "left" ? "resize-left" : "resize-right"),
       index: idx, startMx: mx,
-      origStart: n.start, origDur: n.duration,
+      origStart: n.start, origDur: n.duration, origEnd: n.start + n.duration,
     };
   } else {
     editor.selected = null;
@@ -307,13 +319,23 @@ canvas.addEventListener("pointermove", (e) => {
       n.start = Math.max(0, snap(editor.drag.origStart + dx));
       const track = Math.floor((my - RULER_H) / TRACK_H);
       if (track >= 0 && track < TRACKS.length) setNoteKey(n, TRACKS[track]);
-    } else {
+    } else if (editor.drag.mode === "resize-left") {
+      let ns = Math.max(0, snap(editor.drag.origStart + dx));
+      ns = Math.min(ns, editor.drag.origEnd - SNAP);
+      n.start = ns;
+      n.duration = +(editor.drag.origEnd - ns).toFixed(3);
+    } else { // resize-right
       n.duration = Math.max(SNAP, snap(editor.drag.origDur + dx));
     }
     markAudioDirty();
   } else {
     editor.hover = hitNote(mx, my);
-    canvas.style.cursor = editor.hover >= 0 ? "grab" : "crosshair";
+    if (editor.hover >= 0) {
+      const e = edgeOf(notes[editor.hover], mx);
+      canvas.style.cursor = e === "middle" ? "move" : "ew-resize";
+    } else {
+      canvas.style.cursor = "crosshair";
+    }
   }
   render();
 });
@@ -579,7 +601,7 @@ function tick() {
 
 audioEl.addEventListener("ended", () => {
   editor.playing = false;
-  editor.playhead = -1;
+  editor.playhead = 0;
   $("btn-play").textContent = "▶ 播放";
   render();
 });
