@@ -415,15 +415,28 @@ def _estimate_chords(audio_path, hop_time=0.5):
     return out
 
 
-def _extract_basicpitch(audio_path):
-    """Basic Pitch 直出：默认参数（与官方 demo 一致），仅映射到 21 键。"""
+def _extract_basicpitch(audio_path, transpose="auto"):
+    """Basic Pitch 直出：默认参数（与官方 demo 一致），仅做移调 + 映射到 21 键。
+
+    transpose: "auto"=自动检测调性并移到 C 大调 / 0 或 None=不移调 / 整数=手动移调半音。
+    """
     from basic_pitch.inference import predict
+    from .chords import PITCHES, detect_tonic
+
+    shift = 0
+    if transpose == "auto":
+        tonic, quality = detect_tonic(audio_path)
+        shift = (0 - tonic) % 12
+        print(f"[调性] 检测主音 {PITCHES[tonic]}{'' if quality == 'major' else 'm'}"
+              f"，移调 {shift} 半音 -> C 大调", flush=True)
+    elif transpose:
+        shift = int(round(transpose))
 
     _, _, note_events = predict(audio_path)
 
     notes = []
     for start, end, pitch, amp, bends in note_events:
-        info = snap_midi(float(pitch))
+        info = snap_midi(float(pitch) + shift)
         info["start"] = round(start, 4)
         info["duration"] = round(end - start, 4)
         notes.append(info)
@@ -477,13 +490,13 @@ def extract_melody(audio_path, sr=None, engine="basicpitch", fmin=260.0, fmax=10
                    smooth=5, smooth_frames=5, min_prominence=2.0,
                    model="full", batch_size=None, device="auto", decoder="argmax",
                    separate=True, separate_model="htdemucs", shifts=1, chords=True,
-                   chord_hop=2.0):
+                   chord_hop=2.0, transpose="auto"):
     """完整提取流程，返回可直接 JSON 序列化的字典。
 
     engine: basicpitch（默认，Spotify 音频转 MIDI，默认参数直出）/ crepe / autocorr。
     """
     if engine == "basicpitch":
-        notes = _extract_basicpitch(audio_path)
+        notes = _extract_basicpitch(audio_path, transpose=transpose)
         try:
             import librosa
             duration = round(float(librosa.get_duration(filename=audio_path)), 3)

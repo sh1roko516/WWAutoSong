@@ -43,7 +43,17 @@ def extract_main(argv=None):
                    help="转折点最小音高差（半音，默认 2.0；越小音符越多越碎）")
     p.add_argument("--no-chords", action="store_true", help="不估计和弦伴奏（只输出旋律）")
     p.add_argument("--chord-hop", type=float, default=2.0, help="和弦估计时间间隔秒（默认 2.0）")
+    p.add_argument("--no-auto-key", action="store_true",
+                   help="关闭自动调性检测/移调（保持原调直接映射到 C 大调）")
+    p.add_argument("--transpose", type=int, default=None,
+                   help="手动移调半音数（覆盖自动检测；正=升，负=降）")
     args = p.parse_args(argv)
+
+    transpose = "auto"
+    if args.no_auto_key:
+        transpose = 0
+    elif args.transpose is not None:
+        transpose = args.transpose
 
     song = extract.extract_melody(
         args.audio, sr=args.sr, engine=args.engine, model=args.model,
@@ -53,6 +63,7 @@ def extract_main(argv=None):
         conf_thresh=args.conf, min_prominence=args.prominence,
         separate=not args.no_separate, separate_model=args.separate_model,
         shifts=args.shifts, chords=not args.no_chords, chord_hop=args.chord_hop,
+        transpose=transpose,
     )
     with open(args.output, "w", encoding="utf-8") as f:
         json.dump(song, f, ensure_ascii=False, indent=2)

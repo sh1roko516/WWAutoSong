@@ -65,6 +65,35 @@ def estimate_chords(audio_path: str, sr: int = 22050, hop_time: float = 0.5,
     return [(starts[i], _TEMPLATE_NAMES[int(smoothed[i])]) for i in range(len(idx))]
 
 
+# Krumhansl-Schmuckler 调性模板（大调 / 小调）
+_MAJOR_PROFILE = np.array([6.35, 2.23, 3.48, 2.33, 4.38, 4.09,
+                           2.52, 5.19, 2.39, 3.66, 2.29, 2.88])
+_MINOR_PROFILE = np.array([6.33, 2.68, 3.52, 5.38, 2.60, 3.53,
+                           2.54, 4.75, 3.98, 2.69, 3.34, 3.17])
+
+
+def detect_tonic(audio_path: str, sr: int = 22050):
+    """用 Krumhansl-Schmuckler 调性检测估计主音，返回 (tonic_pc, quality)。
+
+    tonic_pc: 0~11（0=C, 1=C# ... 11=B）；quality: 'major' / 'minor'。
+    """
+    import librosa
+
+    y, sr = librosa.load(audio_path, sr=sr, mono=True)
+    chroma = librosa.feature.chroma_cqt(y=y, sr=sr)
+    mean = chroma.mean(axis=1)
+
+    best_score, best = -1.0, (0, "major")
+    for i in range(12):
+        s_maj = float(np.corrcoef(mean, np.roll(_MAJOR_PROFILE, i))[0, 1])
+        s_min = float(np.corrcoef(mean, np.roll(_MINOR_PROFILE, i))[0, 1])
+        if s_maj > best_score:
+            best_score, best = s_maj, (i, "major")
+        if s_min > best_score:
+            best_score, best = s_min, (i, "minor")
+    return best
+
+
 def chord_to_keys(chord_name: str, register: str = "low"):
     """把和弦映射到按键（在指定音域内取和弦音，量化为 C 大调）。"""
     from .notes import REGISTER_TONIC, snap_midi
