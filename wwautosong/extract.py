@@ -594,12 +594,13 @@ def _vocal_octave_shift(events, shift=0, high_thresh=60.0):
 
 
 def _extract_basicpitch(audio_path, transpose="auto", adaptive=True, merge_gap=0.12,
-                        vocal_enhance=False, vocal_range_shift=False):
+                        vocal_enhance=True, vocal_range_shift=True, merge_same=True):
     """Basic Pitch 直出：默认参数（与官方 demo 一致），仅做移调 + 映射到 21 键。
 
     transpose: "auto"=自动检测调性并移到 C 大调 / 0 或 None=不移调 / 整数=手动移调半音。
     adaptive: True=按音域自适应折叠八度（方案 D），False=固定 C3~B5。
     merge_gap: 同音音符始末间隙合并阈值（秒），<= 该值则合并为一个音符。
+    merge_same: True=对相邻同音音符做同声合并（False 则跳过合并）。
     vocal_enhance: True=按总体响度区分伴奏段/人声段，人声段只保留响度更大的音符。
     vocal_range_shift: True=自动检测人声主要音区，若主要在高音则整首降一个八度，并丢弃降八度后低于 C2 的低音。
     """
@@ -645,7 +646,7 @@ def _extract_basicpitch(audio_path, transpose="auto", adaptive=True, merge_gap=0
     if dropped:
         print(f"[人声范围] 丢弃 {dropped} 个低音事件（降八度后低于 C2）", flush=True)
     notes.sort(key=lambda n: n["start"])
-    if merge_gap > 0:
+    if merge_same and merge_gap > 0:
         before = len(notes)
         notes = _merge_same_pitch(notes, merge_gap)
         print(f"[合并] 同音间隙 <= {merge_gap}s 合并：{before} -> {len(notes)} 个音符", flush=True)
@@ -702,7 +703,7 @@ def extract_melody(audio_path, sr=None, engine="basicpitch", fmin=260.0, fmax=10
                    model="full", batch_size=None, device="auto", decoder="argmax",
                    separate=True, separate_model="htdemucs", shifts=1, chords=True,
                    chord_hop=2.0, transpose="auto", adaptive=True,
-                   vocal_enhance=False, vocal_range_shift=False):
+                   vocal_enhance=True, vocal_range_shift=True, merge_same=True):
     """完整提取流程，返回可直接 JSON 序列化的字典。
 
     engine: basicpitch（默认，Spotify 音频转 MIDI，默认参数直出）/ crepe / autocorr。
@@ -711,7 +712,7 @@ def extract_melody(audio_path, sr=None, engine="basicpitch", fmin=260.0, fmax=10
     if engine == "basicpitch":
         notes = _extract_basicpitch(audio_path, transpose=transpose, adaptive=adaptive,
                                     merge_gap=merge_gap, vocal_enhance=vocal_enhance,
-                                    vocal_range_shift=vocal_range_shift)
+                                    vocal_range_shift=vocal_range_shift, merge_same=merge_same)
         try:
             import librosa
             duration = round(float(librosa.get_duration(filename=audio_path)), 3)
@@ -752,6 +753,7 @@ def extract_melody(audio_path, sr=None, engine="basicpitch", fmin=260.0, fmax=10
             "chord_count": len(chord_list),
             "vocal_enhance": bool(vocal_enhance and engine == "basicpitch"),
             "vocal_range_shift": bool(vocal_range_shift and engine == "basicpitch"),
+            "merge_same": bool(merge_same and engine == "basicpitch"),
             "scale": "C 大调 (do re mi fa sol la si)",
         },
         "mapping": {

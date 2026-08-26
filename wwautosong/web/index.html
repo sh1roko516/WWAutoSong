@@ -56,6 +56,9 @@
                 <option value="11">+11</option>
               </select>
             </label>
+            <label class="checkbox">同声合并
+              <input type="checkbox" id="p-merge-same" checked>
+            </label>
             <label>同音合并间隙(s)
               <input type="number" id="p-merge-gap" step="0.01" min="0" value="0.12">
             </label>
@@ -69,13 +72,13 @@
               <input type="number" id="p-min-dur" step="0.01" min="0" value="0.10">
             </label>
             <label class="checkbox" title="检测人声主要音区，若主要在高音则整首下降一个八度，并丢弃降八度后低于 C2 的低音 bass（仅 basicpitch 引擎）">人声范围（主要高音降八度）
-              <input type="checkbox" id="p-vocal-range-shift">
+              <input type="checkbox" id="p-vocal-range-shift" checked>
             </label>
             <label class="checkbox">音域自适应
               <input type="checkbox" id="p-adaptive" checked>
             </label>
             <label class="checkbox" title="按总体响度区分伴奏/人声段：伴奏段正常输出，人声段只保留响度更大的人声（仅 basicpitch 引擎）">人声增强（响度分段过滤）
-              <input type="checkbox" id="p-vocal-enhance">
+              <input type="checkbox" id="p-vocal-enhance" checked>
             </label>
           </div>
         </div>

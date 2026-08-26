@@ -80,6 +80,7 @@ function saveConfigFromForm() {
   config.adaptive = $("p-adaptive").checked;
   config.vocal_enhance = $("p-vocal-enhance").checked;
   config.vocal_range_shift = $("p-vocal-range-shift").checked;
+  config.merge_same = $("p-merge-same").checked;
   config.tempo = parseFloat($("q-tempo").value) || 1.0;
   config.hold = parseFloat($("q-hold").value) || 0.08;
   config.countdown = parseFloat($("q-countdown").value) || 0;
@@ -101,8 +102,9 @@ function applyConfigToForm() {
   $("p-fmax").value = config.fmax ?? 1000;
   $("p-min-dur").value = config.min_duration ?? 0.10;
   $("p-adaptive").checked = config.adaptive !== false;
-  $("p-vocal-enhance").checked = !!config.vocal_enhance;
-  $("p-vocal-range-shift").checked = !!config.vocal_range_shift;
+  $("p-vocal-enhance").checked = config.vocal_enhance !== false;
+  $("p-vocal-range-shift").checked = config.vocal_range_shift !== false;
+  $("p-merge-same").checked = config.merge_same !== false;
   $("q-tempo").value = config.tempo ?? 1.0;
   $("q-hold").value = config.hold ?? 0.08;
   $("q-countdown").value = config.countdown ?? 3;

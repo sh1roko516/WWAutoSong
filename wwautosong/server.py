@@ -162,6 +162,7 @@ def compute(file: UploadFile = File(...)):
         adaptive=bool(cfg.get("adaptive", True)),
         vocal_enhance=bool(cfg.get("vocal_enhance", False)),
         vocal_range_shift=bool(cfg.get("vocal_range_shift", False)),
+        merge_same=bool(cfg.get("merge_same", True)),
         merge_gap=float(cfg.get("merge_gap", 0.12)),
         fmin=float(cfg.get("fmin", 260.0)),
         fmax=float(cfg.get("fmax", 1000.0)),

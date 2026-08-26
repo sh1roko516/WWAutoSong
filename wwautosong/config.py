@@ -14,8 +14,9 @@ DEFAULTS = {
     "engine": "basicpitch",        # basicpitch / crepe / autocorr
     "transpose": "auto",           # auto / 0(不调) / 整数(半音)
     "adaptive": True,              # 音域自适应八度折叠
-    "vocal_enhance": False,        # 人声增强：按响度区分伴奏/人声段（仅 basicpitch）
-    "vocal_range_shift": False,    # 人声范围：主要在高音则整首降一个八度并丢弃低音（仅 basicpitch）
+    "vocal_enhance": True,         # 人声增强：按响度区分伴奏/人声段（仅 basicpitch）
+    "vocal_range_shift": True,     # 人声范围：主要在高音则整首降一个八度并丢弃低音（仅 basicpitch）
+    "merge_same": True,            # 同声合并：相邻同音音符合并
     "merge_gap": 0.12,             # 同音合并间隙（秒）
     "fmin": 260.0,
     "fmax": 1000.0,
