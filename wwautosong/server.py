@@ -115,6 +115,7 @@ def compute(file: UploadFile = File(...)):
         engine=cfg.get("engine", "basicpitch"),
         transpose=_norm_transpose(cfg.get("transpose", "auto")),
         adaptive=bool(cfg.get("adaptive", True)),
+        vocal_enhance=bool(cfg.get("vocal_enhance", False)),
         merge_gap=float(cfg.get("merge_gap", 0.12)),
         fmin=float(cfg.get("fmin", 260.0)),
         fmax=float(cfg.get("fmax", 1000.0)),

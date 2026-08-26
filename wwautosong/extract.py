@@ -472,12 +472,106 @@ def _map_pitch(pitch, median_octave=3):
     }
 
 
-def _extract_basicpitch(audio_path, transpose="auto", adaptive=True, merge_gap=0.12):
+def _otsu_threshold(values):
+    """一维 Otsu 自动阈值：把一列响度值分成「弱 / 响」两类，返回分界阈值。"""
+    values = np.asarray(values, dtype=np.float64)
+    values = values[np.isfinite(values) & (values > 0)]
+    if values.size < 2:
+        return float(values.max()) if values.size else 0.0
+    lo, hi = float(values.min()), float(values.max())
+    if hi - lo < 1e-9:
+        return hi
+    hist, edges = np.histogram(values, bins=64, range=(lo, hi))
+    total = float(hist.sum())
+    centers = (edges[:-1] + edges[1:]) / 2.0
+    sum_all = float((hist * centers).sum())
+    sum_b, w_b = 0.0, 0.0
+    best_var, best_t = -1.0, (lo + hi) / 2.0
+    for i in range(len(hist)):
+        w_b += hist[i]
+        if w_b == 0:
+            continue
+        w_f = total - w_b
+        if w_f == 0:
+            break
+        sum_b += hist[i] * centers[i]
+        m_b = sum_b / w_b
+        m_f = (sum_all - sum_b) / w_f
+        var_b = w_b * w_f * (m_b - m_f) ** 2
+        if var_b > best_var:
+            best_var, best_t = var_b, centers[i]
+    return float(best_t)
+
+
+def _vocal_loudness_filter(events, hop=0.25, smooth=7):
+    """可选增强：按总体响度把时间轴分为「伴奏段 / 人声段」。
+
+    - 伴奏段（响度低）：所有音符正常输出；
+    - 人声段（响度高）：只保留 amplitude 高于人声段中位数的音符（人声更响，
+      伴奏和声被滤掉）。
+
+    events 为 basic-pitch 的 note_events 行序列 [(start, end, pitch, amp, bends), ...]，
+    返回同结构的列表。
+    """
+    events = list(events)
+    if len(events) < 3:
+        return events
+
+    def amp_of(e):
+        try:
+            a = float(e[3])
+            return a if np.isfinite(a) else 0.0
+        except Exception:
+            return 0.0
+
+    starts = np.array([float(e[0]) for e in events])
+    ends = np.array([float(e[1]) for e in events])
+    amps = np.array([amp_of(e) for e in events])
+    duration = float(ends.max())
+    n = max(1, int(duration / hop) + 1)
+
+    # 响度包络：每个时间格子的 amplitude 总和
+    env = np.zeros(n, dtype=np.float64)
+    for s, en, a in zip(starts, ends, amps):
+        i0 = max(0, int(s / hop))
+        i1 = min(n - 1, int(en / hop))
+        env[i0:i1 + 1] += a
+    if env.max() <= 1e-9:
+        return events
+
+    # 滑动中值平滑，消除段边界抖动
+    if smooth > 1:
+        half = smooth // 2
+        sm = env.copy()
+        for i in range(n):
+            lo, hi = max(0, i - half), min(n, i + half + 1)
+            sm[i] = float(np.median(env[lo:hi]))
+        env = sm
+
+    thr = _otsu_threshold(env)
+    loud = env > thr
+    mids = (starts + ends) / 2.0
+    idx = np.clip((mids / hop).astype(int), 0, n - 1)
+    is_vocal = loud[idx]
+
+    vocal_amps = amps[is_vocal]
+    amp_thr = float(np.median(vocal_amps)) if vocal_amps.size else 0.0
+
+    out = [e for e, vocal, a in zip(events, is_vocal, amps)
+           if (not vocal) or (a > amp_thr)]
+    if not out:      # 保底：至少保留响度最高的那个音符
+        out = [max(events, key=amp_of)]
+    return out
+
+
+def _extract_basicpitch(audio_path, transpose="auto", adaptive=True, merge_gap=0.12,
+                        vocal_enhance=False):
     """Basic Pitch 直出：默认参数（与官方 demo 一致），仅做移调 + 映射到 21 键。
 
     transpose: "auto"=自动检测调性并移到 C 大调 / 0 或 None=不移调 / 整数=手动移调半音。
     adaptive: True=按音域自适应折叠八度（方案 D），False=固定 C3~B5。
     merge_gap: 同音音符始末间隙合并阈值（秒），<= 该值则合并为一个音符。
+    vocal_enhance: True=按总体响度区分伴奏段/人声段，人声段只保留响度更大的音符。
     """
     from basic_pitch.inference import predict
     from .chords import PITCHES, detect_tonic
@@ -492,6 +586,11 @@ def _extract_basicpitch(audio_path, transpose="auto", adaptive=True, merge_gap=0
         shift = int(round(transpose))
 
     _, _, note_events = predict(audio_path)
+
+    if vocal_enhance:
+        before = len(note_events)
+        note_events = _vocal_loudness_filter(note_events)
+        print(f"[人声增强] 按总体响度分段过滤：{before} -> {len(note_events)} 个事件", flush=True)
 
     notes = []
     for start, end, pitch, amp, bends in note_events:
@@ -557,14 +656,16 @@ def extract_melody(audio_path, sr=None, engine="basicpitch", fmin=260.0, fmax=10
                    smooth=5, smooth_frames=5, min_prominence=2.0,
                    model="full", batch_size=None, device="auto", decoder="argmax",
                    separate=True, separate_model="htdemucs", shifts=1, chords=True,
-                   chord_hop=2.0, transpose="auto", adaptive=True):
+                   chord_hop=2.0, transpose="auto", adaptive=True,
+                   vocal_enhance=False):
     """完整提取流程，返回可直接 JSON 序列化的字典。
 
     engine: basicpitch（默认，Spotify 音频转 MIDI，默认参数直出）/ crepe / autocorr。
+    vocal_enhance: 仅 basicpitch 生效——按总体响度区分伴奏/人声段，人声段只保留响度更大的音符。
     """
     if engine == "basicpitch":
         notes = _extract_basicpitch(audio_path, transpose=transpose, adaptive=adaptive,
-                                    merge_gap=merge_gap)
+                                    merge_gap=merge_gap, vocal_enhance=vocal_enhance)
         try:
             import librosa
             duration = round(float(librosa.get_duration(filename=audio_path)), 3)
@@ -603,6 +704,7 @@ def extract_melody(audio_path, sr=None, engine="basicpitch", fmin=260.0, fmax=10
             "fmax": fmax if engine != "basicpitch" else None,
             "min_duration": min_duration if engine != "basicpitch" else None,
             "chord_count": len(chord_list),
+            "vocal_enhance": bool(vocal_enhance and engine == "basicpitch"),
             "scale": "C 大调 (do re mi fa sol la si)",
         },
         "mapping": {
