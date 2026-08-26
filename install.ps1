@@ -83,6 +83,36 @@ if (-not $uvCmd) {
 }
 
 # ---------------------------------------------------------------------------
+# 2.5 配置 uv 镜像（清华 PyPI，加速国内下载）
+# ---------------------------------------------------------------------------
+Write-Step "配置 uv 镜像（清华 PyPI）"
+$uvConfigDir = Join-Path $env:APPDATA "uv"
+$uvConfigFile = Join-Path $uvConfigDir "uv.toml"
+$mirrorUrl = "https://pypi.tuna.tsinghua.edu.cn/simple"
+if (-not (Test-Path $uvConfigDir)) {
+    New-Item -ItemType Directory -Path $uvConfigDir -Force | Out-Null
+}
+$mirrorBlock = @"
+[[index]]
+url = "$mirrorUrl"
+default = true
+"@
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+if (Test-Path $uvConfigFile) {
+    $existing = [System.IO.File]::ReadAllText($uvConfigFile)
+    if (-not $existing.Contains($mirrorUrl)) {
+        $merged = $existing.TrimEnd() + "`r`n`r`n" + $mirrorBlock + "`r`n"
+        [System.IO.File]::WriteAllText($uvConfigFile, $merged, $utf8NoBom)
+        Write-Ok "已追加清华镜像到 uv 全局配置"
+    } else {
+        Write-Ok "uv 全局镜像已配置"
+    }
+} else {
+    [System.IO.File]::WriteAllText($uvConfigFile, $mirrorBlock + "`r`n", $utf8NoBom)
+    Write-Ok "已写入 uv 全局镜像配置（清华 PyPI）"
+}
+
+# ---------------------------------------------------------------------------
 # 3. 准备 Python 3.11
 # ---------------------------------------------------------------------------
 Write-Step "准备 Python 3.11（由 uv 自动下载，无需预装）"
