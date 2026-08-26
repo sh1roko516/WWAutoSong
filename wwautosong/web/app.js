@@ -79,6 +79,7 @@ function saveConfigFromForm() {
   config.min_duration = parseFloat($("p-min-dur").value) || 0.10;
   config.adaptive = $("p-adaptive").checked;
   config.vocal_enhance = $("p-vocal-enhance").checked;
+  config.vocal_range_shift = $("p-vocal-range-shift").checked;
   config.tempo = parseFloat($("q-tempo").value) || 1.0;
   config.hold = parseFloat($("q-hold").value) || 0.08;
   config.countdown = parseFloat($("q-countdown").value) || 0;
@@ -101,6 +102,7 @@ function applyConfigToForm() {
   $("p-min-dur").value = config.min_duration ?? 0.10;
   $("p-adaptive").checked = config.adaptive !== false;
   $("p-vocal-enhance").checked = !!config.vocal_enhance;
+  $("p-vocal-range-shift").checked = !!config.vocal_range_shift;
   $("q-tempo").value = config.tempo ?? 1.0;
   $("q-hold").value = config.hold ?? 0.08;
   $("q-countdown").value = config.countdown ?? 3;
@@ -144,6 +146,20 @@ $("btn-compute").addEventListener("click", async () => {
   $("btn-compute").disabled = true;
   $("compute-status").className = "status-text";
   $("compute-status").textContent = "计算中，请稍候（basic-pitch 约 10~30 秒）…";
+  const logEl = $("compute-log");
+  logEl.hidden = false;
+  logEl.textContent = "";
+  let since = 0;
+  const logTimer = setInterval(async () => {
+    try {
+      const r = await api("/api/log?since=" + since);
+      if (r.lines && r.lines.length) {
+        since += r.lines.length;
+        logEl.textContent += r.lines.join("\n") + "\n";
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+    } catch (e) {}
+  }, 400);
   try {
     saveConfigFromForm();
     const fd = new FormData();
@@ -159,6 +175,15 @@ $("btn-compute").addEventListener("click", async () => {
     $("compute-status").className = "status-text error";
     $("compute-status").textContent = "失败：" + err.message;
   } finally {
+    clearInterval(logTimer);
+    // 最后再拉一次日志，确保收尾
+    try {
+      const r = await api("/api/log?since=" + since);
+      if (r.lines && r.lines.length) {
+        logEl.textContent += r.lines.join("\n") + "\n";
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+    } catch (e) {}
     $("btn-compute").disabled = false;
   }
 });

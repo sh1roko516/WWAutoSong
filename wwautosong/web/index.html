@@ -68,6 +68,9 @@
             <label>最短音长(s)
               <input type="number" id="p-min-dur" step="0.01" min="0" value="0.10">
             </label>
+            <label class="checkbox" title="检测人声主要音区，若主要在高音则整首下降一个八度，并丢弃降八度后低于 C2 的低音 bass（仅 basicpitch 引擎）">人声范围（主要高音降八度）
+              <input type="checkbox" id="p-vocal-range-shift">
+            </label>
             <label class="checkbox">音域自适应
               <input type="checkbox" id="p-adaptive" checked>
             </label>
@@ -79,6 +82,7 @@
 
         <button id="btn-compute" class="primary" disabled>开始计算</button>
         <div id="compute-status" class="status-text"></div>
+        <div id="compute-log" class="compute-log" hidden></div>
       </div>
     </section>
 

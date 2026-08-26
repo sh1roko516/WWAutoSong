@@ -133,6 +133,23 @@ button.big { padding: 10px 20px; font-size: 15px; }
 .status-text.error { color: var(--danger); }
 .status-text.ok { color: var(--green); }
 
+/* 计算日志 */
+.compute-log {
+  margin-top: 10px;
+  background: #0e1013;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #9fb0c8;
+  max-height: 240px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
 /* 编辑 */
 .toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
 .hint { color: var(--muted); font-size: 12px; }

@@ -564,14 +564,44 @@ def _vocal_loudness_filter(events, hop=0.25, smooth=7):
     return out
 
 
+def _vocal_octave_shift(events, shift=0, high_thresh=60.0):
+    """检测人声主要分布音区（amplitude 加权中位数）。
+
+    若加权中位数落在高音区（>= high_thresh，默认 C4），说明人声大部分在高音，
+    返回 -12（整首下降一个八度）；否则返回 0（不变）。
+    """
+    pitches = []
+    weights = []
+    for e in events:
+        try:
+            a = float(e[3])
+        except Exception:
+            continue
+        if not np.isfinite(a) or a <= 0:
+            continue
+        pitches.append(float(e[2]) + shift)
+        weights.append(a)
+    if not pitches:
+        return 0
+    pitches = np.array(pitches, dtype=np.float64)
+    weights = np.array(weights, dtype=np.float64)
+    order = np.argsort(pitches)
+    ps = pitches[order]
+    ws = weights[order]
+    cum = np.cumsum(ws)
+    median_pitch = float(ps[np.searchsorted(cum, cum[-1] / 2.0)])
+    return -12 if median_pitch >= high_thresh else 0
+
+
 def _extract_basicpitch(audio_path, transpose="auto", adaptive=True, merge_gap=0.12,
-                        vocal_enhance=False):
+                        vocal_enhance=False, vocal_range_shift=False):
     """Basic Pitch 直出：默认参数（与官方 demo 一致），仅做移调 + 映射到 21 键。
 
     transpose: "auto"=自动检测调性并移到 C 大调 / 0 或 None=不移调 / 整数=手动移调半音。
     adaptive: True=按音域自适应折叠八度（方案 D），False=固定 C3~B5。
     merge_gap: 同音音符始末间隙合并阈值（秒），<= 该值则合并为一个音符。
     vocal_enhance: True=按总体响度区分伴奏段/人声段，人声段只保留响度更大的音符。
+    vocal_range_shift: True=自动检测人声主要音区，若主要在高音则整首降一个八度，并丢弃降八度后低于 C2 的低音。
     """
     from basic_pitch.inference import predict
     from .chords import PITCHES, detect_tonic
@@ -585,20 +615,35 @@ def _extract_basicpitch(audio_path, transpose="auto", adaptive=True, merge_gap=0
     elif transpose:
         shift = int(round(transpose))
 
+    print("Basic Pitch 推理中（约 10~30 秒）...", flush=True)
     _, _, note_events = predict(audio_path)
+    print(f"Basic Pitch 输出 {len(note_events)} 个音符事件", flush=True)
 
     if vocal_enhance:
         before = len(note_events)
         note_events = _vocal_loudness_filter(note_events)
         print(f"[人声增强] 按总体响度分段过滤：{before} -> {len(note_events)} 个事件", flush=True)
 
+    # 自动人声范围：主要在高音则整首降一个八度（在音域映射之前）
+    oct_shift = 0
+    if vocal_range_shift:
+        oct_shift = _vocal_octave_shift(note_events, shift)
+        if oct_shift != 0:
+            print("[人声范围] 人声主要分布在高音区，整首下降一个八度", flush=True)
+
     notes = []
+    dropped = 0
     for start, end, pitch, amp, bends in note_events:
-        p = float(pitch) + shift
+        p = float(pitch) + shift + oct_shift
+        if oct_shift != 0 and p < 36.0:      # 降八度后低于 C2：多为 bass 和声，直接丢弃
+            dropped += 1
+            continue
         info = _map_pitch(p) if adaptive else snap_midi(p)
         info["start"] = round(start, 4)
         info["duration"] = round(end - start, 4)
         notes.append(info)
+    if dropped:
+        print(f"[人声范围] 丢弃 {dropped} 个低音事件（降八度后低于 C2）", flush=True)
     notes.sort(key=lambda n: n["start"])
     if merge_gap > 0:
         before = len(notes)
@@ -657,7 +702,7 @@ def extract_melody(audio_path, sr=None, engine="basicpitch", fmin=260.0, fmax=10
                    model="full", batch_size=None, device="auto", decoder="argmax",
                    separate=True, separate_model="htdemucs", shifts=1, chords=True,
                    chord_hop=2.0, transpose="auto", adaptive=True,
-                   vocal_enhance=False):
+                   vocal_enhance=False, vocal_range_shift=False):
     """完整提取流程，返回可直接 JSON 序列化的字典。
 
     engine: basicpitch（默认，Spotify 音频转 MIDI，默认参数直出）/ crepe / autocorr。
@@ -665,7 +710,8 @@ def extract_melody(audio_path, sr=None, engine="basicpitch", fmin=260.0, fmax=10
     """
     if engine == "basicpitch":
         notes = _extract_basicpitch(audio_path, transpose=transpose, adaptive=adaptive,
-                                    merge_gap=merge_gap, vocal_enhance=vocal_enhance)
+                                    merge_gap=merge_gap, vocal_enhance=vocal_enhance,
+                                    vocal_range_shift=vocal_range_shift)
         try:
             import librosa
             duration = round(float(librosa.get_duration(filename=audio_path)), 3)
@@ -705,6 +751,7 @@ def extract_melody(audio_path, sr=None, engine="basicpitch", fmin=260.0, fmax=10
             "min_duration": min_duration if engine != "basicpitch" else None,
             "chord_count": len(chord_list),
             "vocal_enhance": bool(vocal_enhance and engine == "basicpitch"),
+            "vocal_range_shift": bool(vocal_range_shift and engine == "basicpitch"),
             "scale": "C 大调 (do re mi fa sol la si)",
         },
         "mapping": {

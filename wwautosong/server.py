@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import threading
 import time
@@ -47,6 +48,41 @@ STATE = {
     "config": config_mod.load(),
 }
 
+# 计算日志（前端轮询 /api/log 实时显示）
+_LOG_LINES = []
+_LOG_LOCK = threading.Lock()
+
+
+def _append_log(line):
+    line = str(line)
+    if line:
+        with _LOG_LOCK:
+            _LOG_LINES.append(line)
+
+
+def _clear_log():
+    with _LOG_LOCK:
+        _LOG_LINES.clear()
+
+
+class _LogStream:
+    """把 print 输出逐行转发到日志缓冲（供前端显示）。"""
+
+    def __init__(self):
+        self._buf = ""
+
+    def write(self, s):
+        self._buf += s
+        while "\n" in self._buf:
+            line, self._buf = self._buf.split("\n", 1)
+            if line.strip():
+                _append_log(line)
+
+    def flush(self):
+        if self._buf.strip():
+            _append_log(self._buf)
+            self._buf = ""
+
 
 def _norm_transpose(t):
     if t in (None, "none", "off", 0, "0"):
@@ -80,6 +116,15 @@ def set_config(cfg: dict):
     STATE["config"] = cfg
     config_mod.save(cfg)
     return {"ok": True}
+
+
+@app.get("/api/log")
+def get_log(since: int = 0):
+    """返回计算日志（since 为已收到的行数，返回其后新增的行）。"""
+    with _LOG_LOCK:
+        lines = list(_LOG_LINES[since:])
+        total = len(_LOG_LINES)
+    return {"total": total, "lines": lines}
 
 
 # --------------------------------------------------------------------------- #
@@ -116,12 +161,31 @@ def compute(file: UploadFile = File(...)):
         transpose=_norm_transpose(cfg.get("transpose", "auto")),
         adaptive=bool(cfg.get("adaptive", True)),
         vocal_enhance=bool(cfg.get("vocal_enhance", False)),
+        vocal_range_shift=bool(cfg.get("vocal_range_shift", False)),
         merge_gap=float(cfg.get("merge_gap", 0.12)),
         fmin=float(cfg.get("fmin", 260.0)),
         fmax=float(cfg.get("fmax", 1000.0)),
         min_duration=float(cfg.get("min_duration", 0.10)),
     )
-    song = extract.extract_melody(str(tmp), **kwargs)
+
+    _clear_log()
+    _append_log(f"开始计算：{file.filename}（引擎 {kwargs['engine']}）")
+    _append_log(f"参数：移调={kwargs['transpose']}，音域自适应={kwargs['adaptive']}，"
+                f"人声范围={kwargs['vocal_range_shift']}，人声增强={kwargs['vocal_enhance']}")
+
+    stream = _LogStream()
+    song = None
+    try:
+        with contextlib.redirect_stdout(stream):
+            song = extract.extract_melody(str(tmp), **kwargs)
+    except Exception as e:
+        _append_log(f"计算失败：{e}")
+        raise
+    finally:
+        stream.flush()
+
+    _append_log(f"完成：{len(song.get('notes', [])) if song else 0} 个音符，"
+                f"已存到 songs/{Path(file.filename).stem}.json")
     STATE["song"] = song
     # 自动保存到 songs 文件夹（文件名取音频名）
     stem = Path(file.filename).stem or "song"
